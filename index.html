@@ -1459,6 +1459,14 @@ textarea.tr-input:focus{border-color:#E84393;outline:none;box-shadow:0 0 0 4px r
  .tr-check{padding:12px 16px;font-size:15.5px;border-radius:14px}
  .tr-submit-row .btn{flex:1 1 100%;justify-content:center}
 }
+
+#present .vocab-note{width:100%;text-align:left;background:rgba(255,253,248,.96);border:1.5px solid #F0C46B;border-radius:18px;padding:11px 14px;box-shadow:0 8px 22px rgba(160,90,40,.10);max-height:34vh;overflow-y:auto}
+#present .vocab-note h4{margin:0 0 6px;font-size:14px;font-weight:900;color:#8A5A08}
+#present .vocab-note ul{margin:0;padding-left:18px;font-size:15px;line-height:1.55;color:#4A382A}
+#present .vocab-note li{margin:2px 0}
+#present .vocab-layout.has-note .vocab-main .word-art{height:min(170px,22vh)}
+#present .vocab-layout.has-note .vocab-main .phz{font-size:clamp(34px,4.4vw,52px)}
+@media(max-width:820px){#present .vocab-note{grid-column:1/-1;max-height:none}}
 </style>
 </head>
 <body>
@@ -3110,7 +3118,8 @@ function newPyQuiz(){
 function pickPy(o){var q=S.pyQuiz;if(q.picked)return;q.picked=o;q.done++;if(o===q.ans){q.score++;addXP(5)}render()}
 
 function lessonTabs(L){
- var tabs=[['words',t('Từ vựng','Words')],['grammar',t('Ngữ pháp','Grammar')]];
+ var tabs=[['words',t('Từ vựng','Words')]];
+ if(S.level!=='hsk3')tabs.push(['grammar',t('Ngữ pháp','Grammar')]);
  if(L.dialogue&&L.dialogue.length)tabs.push(['dialogue',S.level==='biz'?t('Bài khóa','Dialogue'):t('Hội thoại','Dialogue')]);
  tabs.push(['flash',t('Thẻ bài','Flashcards')],['quiz',t('Trắc nghiệm','Quiz')],['typing',t('Gõ chữ','Typing')],['translate',t('Dịch','Translate')]);
  if(S.level==='hsk3')tabs.push(['hw-sent',t('Đặt câu','Sentences')],['hw-read',t('Đọc hiểu','Reading')],['hw-listen',t('File nghe','Listening')]);
@@ -4996,6 +5005,14 @@ function commSlides(L,units){
    patterns:commUnitPatterns(L,unit),topic:L.cn||''};
  });
 }
+/* Phân tích riêng từng từ HSK3 (từ PDF bài 1-10 của cô Nana + hình phân biệt) */
+var WORD_NOTES={"h3b1": {"像": ["A 像 B — A giống B: 他像他爸爸。", "A 像 B 一样 — A giống B: 她的眼睛像妈妈一样。", "A 像 B 一样 + Adj/V: 她像姐姐一样高。"], "箱子": ["打开箱子 — mở vali/hộp", "这个箱子很大，我帮你拿。", "书在箱子里。"], "站": ["站起来 (zhànqǐlái) — đứng lên"], "中间": ["A 和 B 的中间 — ở giữa A và B", "我站在你和他中间。"]}, "h3b2": {"又": ["又 + V/Adj — lại… / thêm một lần nữa: 他昨天没来，今天又来了。", "又 + Adj + 又 + Adj — vừa… vừa…: 这个地方又安静又漂亮。", "又…又… (hai động tác cùng lúc): 孩子们又笑又叫，非常开心。"], "外卖": ["Lượng từ: 一份外卖 — một phần đồ ăn giao tận nơi", "我给自己点了一份外卖。", "点外卖 — gọi đồ ăn giao tận nơi · 送外卖 — giao đồ ăn", "外卖平台 — nền tảng đặt đồ ăn"], "方便面": ["Lượng từ: 一包 / 一碗方便面", "他回到家以后泡了一包方便面。", "泡方便面 — pha mì ăn liền · 吃方便面 — ăn mì ăn liền"]}, "h3b3": {"房子": ["房间 (fángjiān) — phòng", "房东 (fángdōng) — chủ nhà", "租房 (zūfáng) — thuê nhà", "二手房 (èrshǒufáng) — nhà đã qua sử dụng"], "小区": ["小区门口 — cổng khu dân cư", "楼栋 (lóudòng) — tòa nhà trong khu chung cư"], "挺": ["挺 + Adj + 的 — khá / tương đối…: 这家餐厅的菜挺好吃的。", "挺 + Adj + 的 + N: 这挺好的机会，我们一定要抓住。"], "层": ["层 (céng): tầng/lớp cụ thể, dùng làm lượng từ — 一层、三层、二十层", "楼 (lóu): tòa nhà nhiều tầng, không dùng đếm — 教学楼、办公楼、商业楼"], "灯": ["开/关灯 — bật/tắt đèn: 天黑了，我们把灯开了。", "台灯 — đèn bàn · 路灯 — đèn đường · 灯泡 — bóng đèn"], "搬家": ["搬进 — chuyển vào · 搬出 — chuyển ra", "搬家公司 — công ty chuyển nhà"], "办": ["办 + N — làm/giải quyết việc gì: 我去银行办存款业务。", "办好 + N — làm xong việc gì: 公司把入职手续办好了。", "办公 — làm việc (văn phòng)", "Phân biệt: 办 = thủ tục, hành chính (办护照、办银行业务) · 做 = thực hiện hành động (做作业、做饭) · 干 = lao động thực tế (干活、干农活)"], "还": ["还 + N — trả lại cái gì: 我昨天把借的书还给图书馆了。", "把 + N + 还给 + 人 — trả lại ai cái gì: 请把这本书还给李老师。"]}, "h3b4": {"假期": ["过假期 — trải qua kỳ nghỉ: 我打算和家人一起在海边过假期。", "假期结束 — kỳ nghỉ kết thúc"], "海": ["海边 bờ biển · 大海 biển lớn · 海水 nước biển · 海风 gió biển", "海浪 sóng biển · 海岛 đảo biển · 海洋 đại dương", "海景 cảnh biển · 海鲜 hải sản · 海滩 bãi biển"], "主意": ["想出主意 — nghĩ ra ý tưởng: 他想出了一个好主意。", "有主意 — có ý tưởng/cách", "好主意 — ý kiến hay"], "起飞": ["飞机起飞 — máy bay cất cánh: 飞机起飞的时候，我有一点紧张。", "飞机晚点起飞 — cất cánh muộn"], "宾馆": ["住宾馆 — ở khách sạn", "订/找宾馆 — đặt/tìm khách sạn"], "一样": ["A 跟/和 B 一样 — A giống B: 我的想法跟你的一样。", "跟…一样 + Adj — giống như…: 他跑得跟运动员一样快。", "都一样 — đều giống nhau"], "晚点": ["飞机/火车晚点 — máy bay/tàu bị trễ", "航班晚点 chuyến bay trễ · 火车晚点 tàu trễ", "晚点出发 xuất phát muộn · 晚点到达 đến muộn"], "除了": ["除了 A 以外，B 都/也 + V — ngoài A ra thì B đều…: 除了他以外，我们都已经到了。", "除了 A，还/也 + V — ngoài A ra còn…: 他除了喜欢运动，也喜欢听音乐。"], "先": ["先 + V，再/然后 + V — trước… rồi sau đó…: 我们先吃饭，然后再去散步。", "先去/做 + N — làm gì trước: 我先去银行办点儿事情。"], "满意": ["对 + N + 很/非常满意 — hài lòng với…: 老师对他的学习成绩很满意。", "让人满意 — làm cho ai hài lòng"]}, "h3b5": {"总是": ["总是 + V — luôn làm gì (thói quen lặp lại)", "总是会 + V — luôn luôn sẽ…: 她总是会在早上喝一杯咖啡。", "总是这样 — lúc nào cũng vậy · 总是想着 — lúc nào cũng nghĩ về"], "大衣": ["穿大衣 — mặc áo khoác dài · 脱大衣 — cởi áo khoác dài", "外套 áo khoác ngoài · 风衣 áo khoác gió · 羽绒服 áo phao"], "拍照": ["她喜欢每天拍照记录生活。", "自拍 — chụp ảnh tự sướng · 拍视频 — quay video", "Phân biệt: 拍照 hiện đại, đời sống hằng ngày (拍照留念、拍照上传朋友圈); 照相 truyền thống, hơi trang trọng, mang tính kỷ niệm (照相留念、给全家照相)"], "感兴趣": ["对 + N/V + 感兴趣 — hứng thú với…: 我对音乐感兴趣。", "对 + 人 + 感兴趣 — quan tâm đến ai đó"], "照相": ["给 + 人 + 照相 — chụp ảnh cho ai: 我给妈妈照了很多照片。", "Phân biệt: 照相 truyền thống, hơi trang trọng, mang tính kỷ niệm (照相留念、给全家照相); 拍照 hiện đại, dùng hằng ngày"], "难看": ["很难看 · 有点儿难看 · 不难看", "昨天的电影很难看。", "弟弟写的字有点儿难看。"], "水平": ["N + 水平 — trình độ của…: 这次考试反映了我们的学习水平。", "提高水平 — nâng cao trình độ", "语言水平 trình độ ngôn ngữ · 专业水平 trình độ chuyên môn · 技术水平 trình độ kỹ thuật"], "太阳": ["太阳出来 — mặt trời mọc/ló ra", "太阳下山 — mặt trời lặn"], "干": ["干活/工作 — làm việc: 他每天都干很多活。", "干事情 — làm việc gì đó", "干得好 làm tốt · 干得不够 làm chưa đủ", "Phân biệt: lao động bằng tay dùng 干; thực hiện công việc/học tập/nghề nghiệp dùng 做"], "邮件": ["收到邮件 — nhận email · 发邮件 — gửi email", "回复邮件 — trả lời email"], "哈哈": ["哈哈起来 — bật cười", "笑得哈哈 — cười ha hả", "嘻嘻 cười rúc rích · 呵呵 cười khẽ · 嘿嘿 cười ranh mãnh"], "兴趣": ["对…有兴趣 — có hứng thú với…: 我对音乐很有兴趣。", "兴趣爱好 — sở thích cá nhân · 失去兴趣 — mất hứng thú"]}, "h3b6": {"路口": ["从路口转/拐 — rẽ từ ngã tư: 从这个路口往左转就到学校了。", "路口处 chỗ ngã tư · 路口信号灯 đèn tín hiệu tại ngã tư · 路口转弯 rẽ ở ngã tư"], "后来": ["后来: sau đó, về sau — chỉ chuyện đã qua, đứng một mình ở đầu vế sau: 他开始不想去，后来还是去了。", "以后: sau này/sau khi — dùng cả tương lai, đứng sau từ/cụm: 下课以后、三天以后", "Mẹo nhớ: nói về tương lai hoặc có từ đứng trước → chỉ dùng 以后"], "急": ["很急/不急 — gấp/không gấp · 我有急事，要先走。", "别急 — đừng vội: 别急，慢慢来。", "一急就… — hễ cuống là…: 我一急就走错了。", "着急 — sốt ruột, lo lắng"], "以前": ["以前，… — trước đây (đầu câu): 以前我不会说汉语。", "Thời gian + 以前 — …trước: 三天以前，他去了上海。", "Động tác + 以前 — trước khi…: 吃饭以前要洗手。", "Ghi nhớ: 八点以前, không nói 以前八点. Trái nghĩa: 以后"], "耳机": ["戴耳机 — đeo tai nghe", "我喜欢戴耳机听音乐。"], "常用": ["常用的 + N — đồ hay dùng: 这是我最常用的词典。", "常用词 — từ thông dụng", "很常用/不常用: 这个词现在不常用了。", "Phân biệt: 常用 là tính từ (常用的东西); “hay dùng cái gì” → 常常用: 我常常用手机。"], "越": ["越 + Adj，越 + Adj — càng… càng…: 天气越冷，我就越想喝热茶。", "越来越 + Adj/V — ngày càng…: 孩子越来越懂事。", "越 + V，越 + V: 他越跑步越累。"], "分开": ["分开 tách ra · 分开走 đi riêng · 分开说 nói riêng từng cái", "分开看 xem riêng từng phần · 分开写 viết tách ra", "分开住 sống riêng · 分开吃 ăn riêng"], "刷": ["刷 + N — chải/quét/lướt: 我每天刷两次牙。", "刷地 chà sàn · 刷手机 lướt điện thoại · 刷卡 quẹt thẻ"]}, "h3b7": {"自行车": ["骑自行车 — đi xe đạp: 我每天骑自行车去上学。", "摩托车 xe máy · 汽车 ô tô · 步行 đi bộ"], "试": ["试 + V — thử làm gì: 我想试一下这个新游戏。", "试 + N — thử cái gì: 我买了一双鞋，试了一下，很合适。", "尝试 thử, cố gắng · 考试 thi, kiểm tra"], "合适": ["S + 很合适 — rất phù hợp/vừa vặn", "合适 + N — cái gì thích hợp: 找一个合适的时间开会。", "S + 对 + N + 很合适: 这份工作对我很合适。"]}, "h3b8": {"胖": ["变胖 — trở nên béo/tăng cân: 他最近运动少，变胖了。", "胖了 — đã mập lên · 发胖 — béo lên"], "羽毛球": ["打羽毛球 — chơi cầu lông", "球拍 vợt · 羽毛 lông vũ"], "关心": ["关心 + 人/N — quan tâm đến ai/cái gì: 父母总是关心孩子的学习。", "对 + N + 关心 — quan tâm đến…"], "突然": ["很突然 — rất đột ngột", "外面突然下雨了。", "这个消息很突然。"], "腿": ["小腿 cẳng chân · 右腿 chân phải · 脚 bàn chân", "什么动物有两条腿？"], "差不多": ["S + 差不多 + Adj — gần như…: 今天的作业差不多完成了。", "差不多 + N: 差不多每个人都来了。"], "得": ["得 + V — phải làm gì: 我们得完成作业再玩。", "Phân biệt: bắt buộc/mục tiêu dùng 得; mong muốn/kế hoạch dùng 要"], "方法": ["想出方法 — nghĩ ra cách: 我们想出了一个好的方法。", "有方法 — có cách làm"]}, "h3b9": {"卡": ["N + 卡 — thẻ gì", "学生卡 thẻ học sinh · 银行卡 thẻ ngân hàng · 健身卡 thẻ phòng tập", "门卡 thẻ mở cửa · 公交卡 thẻ xe buýt"], "为了": ["为了 + mục đích + S + V: 为了身体健康，他每天早上跑步。", "S + V + 为了 + mục đích: 我学习汉语，为了以后可以去中国工作。"], "参加": ["参加比赛 tham gia cuộc thi · 参加运动会 tham gia hội thao", "参加考试 tham gia kỳ thi · 参加聚会 tham gia buổi tụ tập"], "比赛": ["参加比赛 tham gia thi · 举办比赛 tổ chức thi", "赢得比赛 thắng cuộc thi · 输掉比赛 thua cuộc thi", "比赛 là động từ ly hợp: 我跟你比赛。"], "练习": ["练习 — luyện tập (học tập, công việc)", "锻炼 — rèn luyện (sức khỏe, thể lực)", "做练习 = 做作业 — làm bài tập"], "只是": ["S + 只是 + V/Adj — chỉ là…: 我只是开个玩笑。", "只是 + N/câu: 只是一个小问题，不用担心。"], "回": ["怎么回事？ — chuyện gì vậy?", "那是两回事 — đó là hai chuyện khác nhau", "这回 lần này · 那回 lần trước"], "主要": ["主要问题 vấn đề chính · 主要原因 nguyên nhân chính", "主要任务 nhiệm vụ chính · 主要内容 nội dung chính"], "受到": ["受到帮助 được giúp đỡ · 受到欢迎 được hoan nghênh", "她受到了大家的热情欢迎。", "Phân biệt 收到: nhận được thư/tin nhắn/gói hàng — 收到信件、收到包裹、收到礼物、收到通知"], "影响": ["受到…的影响 — bị ảnh hưởng bởi…: 我受到朋友的影响。", "对 + N + 有影响 — có ảnh hưởng đến…: 天气对比赛结果有影响。"], "得分": ["S + 得分 — ghi điểm: 他在比赛中得分最高。", "得分高/低 — điểm cao/thấp"], "得到": ["得到 + N — đạt được gì: 我得到了老师的表扬。", "得到帮助/支持 — nhận được sự giúp đỡ/ủng hộ"]}, "h3b10": {"认真": ["S + 对 + N + 很认真 — nghiêm túc với cái gì: 他对工作很认真，从不马虎。", "认真 + V — làm gì một cách nghiêm túc: 我认真准备了明天的比赛。"], "笔记": ["做笔记 — ghi chú: 上课的时候，我认真做笔记。"], "把": ["把 + O + V + 好/完/错 (kết quả)", "Nhấn mạnh hành động đã ảnh hưởng hoặc xử lý đối tượng.", "我开门。⇒ 我把门打开。", "我做完作业了。⇒ 我把作业做完了。"], "遍": ["Phân biệt 次 (cì) và 遍 (biàn):", "次 — nhấn mạnh số lần (lần thứ mấy): 我读第三次这本书。(Tôi đọc cuốn sách này lần thứ ba.)", "遍 — nhấn mạnh làm trọn một lượt từ đầu đến cuối: 我把这本书看一遍。(Tôi đọc hết cuốn sách này một lượt.)", "Tóm lại: 次 đếm số lần · 遍 làm trọn một lượt"], "难": ["难做 khó làm · 难过 buồn, khó chịu · 难看 khó nhìn, xấu"], "差": ["很差 — rất kém: 他的数学成绩很差。", "S + 差 — kém về cái gì: 我的中文差，需要多练习。", "差一点儿 + V — suýt nữa thì: 他差一点儿没完成作业。"], "遇到": ["Phân biệt 遇到 (yùdào) và 见 (jiàn):", "遇到: gặp phải tình huống bất ngờ, khó khăn — ngẫu nhiên, bất ngờ. Dùng với 人、问题、困难、挑战、意外. Ví dụ: 遇到问题 / 遇到朋友", "见: gặp, nhìn thấy có mục đích — chủ động, có kế hoạch. Dùng với 人、医生、老朋友. Ví dụ: 见老师 / 看见朋友"], "明白": ["Phân biệt 明白 (míngbai) và 懂 (dǒng):", "明白: hiểu rõ, hiểu thấu một vấn đề/đạo lý/lời nói — 我明白了。(Tôi hiểu rồi.) 你说的我明白。", "懂: hiểu, biết, nắm được kiến thức/kỹ năng/ý người khác — 我懂中文。(Tôi biết tiếng Trung.) 我不太懂电脑。 我懂你的意思。", "Mẹo nhớ: hiểu rõ là 明白, biết là 懂"], "句": ["一 + 句 + (N) — một câu: 请说一句中文。", "老师让我们写一句话。"], "句子": ["写句子 — viết câu: 请用新词写句子练习语法。", "造句子来 + V — tạo câu để làm gì"], "年级": ["上 + 年级 — học lớp nào: 我上七年级。", "年级 + 的 + 学生 — học sinh lớp nào: 七年级的学生都很认真。"], "后年": ["前年 năm trước nữa · 去年 năm ngoái · 今年 năm nay", "明年 năm sau · 后年 năm sau nữa"]}};
+function wordNoteHTML(L,w){
+ var n=WORD_NOTES[L.id]&&WORD_NOTES[L.id][w[0]];
+ if(!n||!n.length)return '';
+ return '<section class="vocab-note" aria-label="'+t('Phân tích từ vựng','Word analysis')+'"><h4>'+t('Phân tích','Analysis')+' · <span class="zh">'+esc(w[0])+'</span></h4><ul>'+
+  n.map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul></section>';
+}
 function buildSlides(L){
  var units=presUnits(L),slides=[];
  slides.push({type:'title',sec:'cover',hz:L.title,vi:L.cn,img:lessonScene(L)||'assets/nana-character.webp',units:units.length});
@@ -5018,7 +5035,7 @@ function buildSlides(L){
    slides.push({type:'gameHz',sec:'game2',unit:un,secI:i+1,secN:unit.words.length,w:w,hz:w[0],py:w[1],vi:w[2],pos:w[3]||''});
   });
  });
- var grams=grammarItems(L),comm=commSlides(L,units);
+ var grams=/^h3b\d+$/.test(L.id)?[]:grammarItems(L),comm=commSlides(L,units);
  slides.push({type:'practice',sec:'practice',ng:grams.length,nc:comm.length});
  grams.forEach(function(g,i){
   slides.push({type:'grammar',sec:'practice',secI:i+1,secN:grams.length,g:g});
@@ -5057,7 +5074,7 @@ function presSideHTML(s){
  })(u);
  var ng=cnt(function(x){return x.type==='grammar'}),nc=cnt(function(x){return x.type==='comm'});
  var pHeadOn=(s.type==='practice'||s.type==='end');
- var psubs=[['grammar','1',t('Ngữ pháp','Grammar'),ng],['comm','2',t('Nhìn hình đối thoại','Picture dialogue'),nc]];
+ var psubs=(ng?[['grammar','1',t('Ngữ pháp','Grammar'),ng],['comm','2',t('Nhìn hình đối thoại','Picture dialogue'),nc]]:[['comm','1',t('Nhìn hình đối thoại','Picture dialogue'),nc]]);
  html+='<div class="p-unit'+(cur==='practice'?' current':'')+'">'+
   '<button class="p-unit-head'+(pHeadOn?' on':'')+'" onclick="presJump(\'practice\')"'+(pHeadOn?' aria-current="step"':'')+'><b>'+(units+1)+'</b><span>'+t('Luyện tập','Practice')+'</span></button>'+
   '<div class="p-subs">'+psubs.map(function(sub){
@@ -5152,11 +5169,12 @@ function renderPresent(){
    '<div class="pvi">'+s.nw+' '+t('từ vựng','words')+(s.hasText?' · '+t('Bài khóa','Text'):'')+' · '+t('Game nhìn hình','Picture game')+' · '+t('Game chữ Hán','Hanzi game')+'</div>';
  }else if(s.type==='word'){
   var core=presCore(s.w);
+  var note=wordNoteHTML(L,s.w);
   body=presTag(s,t('Bài khóa','Text')+' '+s.unit+' · '+t('Từ vựng','Vocabulary')+' · '+s.secI+'/'+s.secN)+
-   '<div class="vocab-layout"><div class="vocab-main">'+wordArt(s.w)+
+   '<div class="vocab-layout'+(note?' has-note':'')+'"><div class="vocab-main">'+wordArt(s.w)+
    '<div class="phz zh">'+esc(s.hz)+(s.pos?'<span class="pos">'+esc(s.pos)+'</span>':'')+'</div>'+
    (pres.showPy&&s.py?'<div class="ppy">'+esc(s.py)+'</div>':'')+
-   (pres.showVi&&s.vi?'<div class="pvi">'+esc(s.vi)+'</div>':'')+
+   (pres.showVi&&s.vi?'<div class="pvi">'+esc(s.vi)+'</div>':'')+note+
    '</div><div class="vocab-side">'+
    '<section class="vocab-card" aria-label="'+t('Ví dụ đặt câu','Example sentence')+'"><h4>'+t('Ví dụ đặt câu','Example sentence')+'</h4>'+
    '<div class="ex-zh zh">'+presHl(s.ex.zh,core)+'</div>'+
