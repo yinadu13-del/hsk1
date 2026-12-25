@@ -3148,7 +3148,7 @@ function viewLesson(){
   '<p class="sub" style="margin:0">'+esc(L.cn)+' · '+L.words.length+' '+t('từ','words')+' · '+kn+' '+t('đã thuộc','known')+'</p>'+
   '<div class="bar"><i style="width:'+(L.words.length?Math.round(kn/L.words.length*100):0)+'%"></i></div>'+
   '<div class="row" style="justify-content:flex-start">'+
-  (S.session&&S.session.role==='teacher'?'<button class="btn" onclick="startPresent()">'+t('Trình chiếu','Present')+'</button>':'')+homeworkMascot(L)+
+  (S.session?'<button class="btn" onclick="startPresent()">'+t('Trình chiếu','Present')+'</button>':'')+homeworkMascot(L)+
   '</div></div></div>';
  var tabs='<div class="tabs">'+lessonTabs(L).map(function(x){
   return '<button class="'+(x[0].indexOf('hw-')===0?'hot ':'')+(S.tab===x[0]?'on':'')+'" onclick="setTab(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
@@ -5092,7 +5092,7 @@ function presToggleNav(){
 }
 function presCloseNav(){if(pres.navOpen)presToggleNav()}
 function startPresent(){
- if(!S.session||S.session.role!=='teacher'){toast(t('Trình chiếu chỉ dành cho tài khoản giáo viên','Presentation is for teacher accounts only'));return}
+ if(!S.session){toast(t('Em đăng nhập tài khoản học viên để dùng phần trình chiếu nhé','Log in with your student account to use the presentation'));return}
  if(!S.lesson)return;
  pres={slides:buildSlides(S.lesson),i:0,showPy:true,showVi:true,timer:null,sec:0,reveal:false,units:0,navOpen:false,ans:false};
  pres.units=pres.slides[0].units||3;
