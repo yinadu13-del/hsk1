@@ -2539,17 +2539,18 @@ function pyStage(kind){
  var visual='',info='',neutral={tx:216,ty:294,by:268,ky:280};
  var restLip={open:0.35};
  if(kind==='tones'){
-  var tone=PY_TONES[S.pyTone||0],va=PY_VOWELS.a;
-  var pts=[neutral,va,va,neutral];
-  var o=pySeqOpts(pts,[{open:0.05},{open:1},{open:1},{open:0.05}],[0,16,16,0],'0;0.38;0.72;1');
-  o.air='voiced';o.noContact=true;o.hideFront=true;o.hideLabels=true;
-  o.viewBox='16 4 512 352';
-  o.label='Mặt cắt miệng động khi đọc '+tone.mark+': miệng mở rộng như âm a, lưỡi hạ thấp, hơi và vòng sóng âm bay ra, tự lặp lại';
-  var mouth=pyMouthSVG(o);
+  var tone=PY_TONES[S.pyTone||0];
+  var toneVideo='assets/pinyin/khau-hinh-ma4thanh.mp4';
+  var tonePoster=toneVideo.replace('.mp4','-poster.webp');
+  var reduceMotionT=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mouth='<div class="py-vwrap"><img src="'+tonePoster+'" alt="" aria-hidden="true">'+
+   '<video class="py-video" src="'+toneVideo+'" poster="'+tonePoster+'" '+(S.pyPaused||reduceMotionT?'':'autoplay ')+'muted loop playsinline preload="auto" disablepictureinpicture '+
+   'onerror="this.style.display=\'none\'" '+
+   'aria-label="Video khẩu hình đọc ma bốn thanh mā, má, mǎ, mà: đường cao độ thay đổi theo từng thanh, tự lặp lại"></video></div>';
   visual='<div class="py-tone-grid"><div>'+mouth+'</div><div>'+pyToneSVG(tone)+'</div></div>';
   info=pyInfo(tone.mark,esc(tone.hz)+' · '+esc(tone.meaning)+' · '+esc(tone.name),
    ['Cao độ '+tone.chao,tone.label,'Âm tiết '+tone.mark],tone.desc,
-   'Hình tự lặp liên tục: miệng mở rộng, lưỡi hạ xuống, hơi và vòng sóng âm bay ra trong lúc điểm đỏ chạy đúng đường cao độ '+tone.chao+' nhé!');
+   'Video tự lặp liên tục đọc mā · má · mǎ · mà: nhìn đường cao độ đổi hướng theo từng thanh, rồi đối chiếu điểm đỏ chạy đúng đường '+tone.chao+' của '+tone.name+' nhé!');
  }else if(kind==='initials'){
   var found=pyFindInitial(S.pyInitial||'b'),g=found.group,m=found.member;
   var tongue=m.tongue||g.tongue;
@@ -2583,14 +2584,25 @@ function pyStage(kind){
   o2.phases=[phase1,phase2];
   o2.label='Mặt cắt miệng động khi đọc '+m.py+': '+g.place+', lưỡi và môi di chuyển thật, hơi bay ra, tự lặp lại';
   var pyVideo={'b':'assets/pinyin/khau-hinh-bp.mp4','p':'assets/pinyin/khau-hinh-bp.mp4','m':'assets/pinyin/khau-hinh-bp.mp4',
-   'd':'assets/pinyin/khau-hinh-dtnl.mp4','t':'assets/pinyin/khau-hinh-dtnl.mp4','n':'assets/pinyin/khau-hinh-dtnl.mp4','l':'assets/pinyin/khau-hinh-dtnl.mp4'}[m.py];
+   'f':'assets/pinyin/khau-hinh-f.mp4',
+   'd':'assets/pinyin/khau-hinh-dtnl.mp4','t':'assets/pinyin/khau-hinh-dtnl.mp4','n':'assets/pinyin/khau-hinh-dtnl.mp4','l':'assets/pinyin/khau-hinh-dtnl.mp4',
+   'g':'assets/pinyin/khau-hinh-gkh.mp4','k':'assets/pinyin/khau-hinh-gkh.mp4','h':'assets/pinyin/khau-hinh-gkh.mp4',
+   'j':'assets/pinyin/khau-hinh-jqx.mp4','q':'assets/pinyin/khau-hinh-jqx.mp4','x':'assets/pinyin/khau-hinh-jqx.mp4',
+   'zh':'assets/pinyin/khau-hinh-zhchshr.mp4','ch':'assets/pinyin/khau-hinh-zhchshr.mp4','sh':'assets/pinyin/khau-hinh-zhchshr.mp4','r':'assets/pinyin/khau-hinh-zhchshr.mp4',
+   'z':'assets/pinyin/khau-hinh-zcs.mp4','c':'assets/pinyin/khau-hinh-zcs.mp4','s':'assets/pinyin/khau-hinh-zcs.mp4'}[m.py];
+  var pyVideoLabel={'b':'b · p · m','p':'b · p · m','m':'b · p · m','f':'f',
+   'd':'d · t · n · l','t':'d · t · n · l','n':'d · t · n · l','l':'d · t · n · l',
+   'g':'g · k · h','k':'g · k · h','h':'g · k · h',
+   'j':'j · q · x','q':'j · q · x','x':'j · q · x',
+   'zh':'zh · ch · sh · r','ch':'zh · ch · sh · r','sh':'zh · ch · sh · r','r':'zh · ch · sh · r',
+   'z':'z · c · s','c':'z · c · s','s':'z · c · s'}[m.py];
   if(pyVideo){
    var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    var pyPoster=pyVideo.replace('.mp4','-poster.webp');
    visual='<div class="py-vwrap"><img src="'+pyPoster+'" alt="" aria-hidden="true">'+
     '<video class="py-video" src="'+pyVideo+'" poster="'+pyPoster+'" '+(S.pyPaused||reduceMotion?'':'autoplay ')+'muted loop playsinline preload="auto" disablepictureinpicture '+
     'onerror="this.style.display=\'none\'" '+
-    'aria-label="Video khẩu hình động nhóm '+(g.id==='labial'?'b · p · m':'d · t · n · l')+': môi và lưỡi di chuyển, hơi bay ra, tự lặp lại"></video></div>'+
+    'aria-label="Video khẩu hình động nhóm '+pyVideoLabel+': môi và lưỡi di chuyển, hơi bay ra, tự lặp lại"></video></div>'+
     pyWaveSVG(pyAirEnv(m.air),m.air==='fric'||m.air==='affric'||m.air==='aspAffric','Sóng âm khi đọc '+m.py);
   }else{
    visual=pyMouthSVG(o2)+
