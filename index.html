@@ -1430,6 +1430,35 @@ textarea.ans{max-width:100%;min-width:0}
 .teacher-comment h4{margin:0 0 8px;font-size:17px}
 .teacher-comment .box{min-height:76px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.65;overflow-wrap:anywhere}
 .teacher-comment .box.empty{color:var(--mut)}
+/* --- Dịch Việt → Trung: liệt kê đủ câu của bài như file cũ --- */
+.tr-list{display:flex;flex-direction:column;gap:16px;margin:16px 0}
+.tr-card{background:#FFF7FA;border:2px solid #F8D7E3;border-radius:22px;padding:20px 22px;min-width:0}
+.tr-q{font-size:19px;font-weight:850;color:#4A2B3A;margin:0 0 14px;line-height:1.55;overflow-wrap:anywhere}
+.tr-row{display:flex;gap:14px;align-items:stretch}
+textarea.tr-input{flex:1;min-width:0;max-width:100%;padding:14px 18px;border:2px solid #F3B9CE;border-radius:16px;background:#fff;font-size:18px;line-height:1.55;color:var(--ink);resize:none}
+textarea.tr-input::placeholder{color:#9C8590}
+textarea.tr-input:focus{border-color:#E84393;outline:none;box-shadow:0 0 0 4px rgba(232,67,147,.13)}
+.tr-check{flex:none;background:linear-gradient(135deg,#E84393,#C2185B);color:#fff;font-weight:850;font-size:16.5px;padding:12px 26px;border-radius:16px;min-height:56px;box-shadow:0 8px 18px rgba(194,24,91,.28)}
+.tr-check:hover{background:linear-gradient(135deg,#D81B60,#AD1457)}
+.tr-actions{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.tr-show{background:#fff;border:2px solid #F48FB1;color:#C2185B;font-weight:800;padding:8px 18px;border-radius:14px;min-height:44px}
+.tr-show:hover{border-color:#E84393;background:#FFF0F5}
+.tr-say{width:44px;height:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;color:#37474F}
+.tr-say svg{width:27px;height:27px;display:block}
+.tr-say:hover{background:#FCE4EC;color:#C2185B}
+.tr-ans{margin-top:14px;background:#fff;border:1.5px dashed #F48FB1;border-radius:16px;padding:13px 16px;line-height:1.6;overflow-wrap:anywhere}
+.tr-ans .zh{font-size:21px;font-weight:800}
+.tr-ans .py{color:#C2185B;font-weight:700}
+.tr-card .feedback{margin:14px 0 0}
+.tr-submit-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:560px){
+ .tr-card{padding:16px;border-radius:19px}
+ .tr-q{font-size:17.5px}
+ .tr-row{gap:10px}
+ textarea.tr-input{padding:12px 14px;font-size:16.5px}
+ .tr-check{padding:12px 16px;font-size:15.5px;border-radius:14px}
+ .tr-submit-row .btn{flex:1 1 100%;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -1540,7 +1569,7 @@ var LEVELS=[
 ];
 var S={view:'home',level:null,lesson:null,tab:'words',xp:0,known:{},star:{},mistakes:[],lang:'vi',
  flash:{i:0,flip:false,order:null},quiz:null,typing:null,trans:null,pyTab:'tones',pyQuiz:null,
- game:null,lastLesson:null,teachSel:{},quick:{i:0,flip:false,py:true,vi:true},hwAns:{},hwSent:{},readAns:{},showPy:true,showVi:true,roleHide:false,pyTone:0,pyInitial:'b',pyFinal:'a',pyGroupIni:'all',pyGroupFin:'all',pyPlay:0,pyPaused:false,hwMascotClosed:{},session:null,loginRole:'student',authMode:'login',tData:null,tLoading:false,myLoaded:false,myLoading:false,submissions:[],lsPlay:null,lsScript:null,dictOn:false,hwXpDone:{},wordFilter:'all',wordSel:{},mastery:{}};
+ game:null,lastLesson:null,teachSel:{},quick:{i:0,flip:false,py:true,vi:true},hwAns:{},hwSent:{},readAns:{},transAns:{},transCheck:{},transShow:{},transXp:{},showPy:true,showVi:true,roleHide:false,pyTone:0,pyInitial:'b',pyFinal:'a',pyGroupIni:'all',pyGroupFin:'all',pyPlay:0,pyPaused:false,hwMascotClosed:{},session:null,loginRole:'student',authMode:'login',tData:null,tLoading:false,myLoaded:false,myLoading:false,submissions:[],lsPlay:null,lsScript:null,dictOn:false,hwXpDone:{},wordFilter:'all',wordSel:{},mastery:{}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function $(id){return document.getElementById(id)}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -3138,7 +3167,7 @@ function viewLesson(){
  else body=tabWords(L);
  return head+tabs+body;
 }
-function setTab(tab){if(tab==='homework')tab='hw-sent';S.tab=tab;if(tab==='flash'){S.flash={i:0,flip:false,order:null}}if(tab==='quiz')S.quiz=null;if(tab==='typing')S.typing=null;if(tab==='translate')S.trans=null;render()}
+function setTab(tab){if(tab==='homework')tab='hw-sent';S.tab=tab;if(tab==='flash'){S.flash={i:0,flip:false,order:null}}if(tab==='quiz')S.quiz=null;if(tab==='typing')S.typing=null;render()}
 function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
 
 function teachSelected(L){
@@ -3681,39 +3710,130 @@ function checkTyping(){
  render();
 }
 function nextTyping(){var q=S.typing;q.i++;q.checked=null;if(q.i>=q.qs.length){q.done=true;addXP(10)}render()}
-function tabTranslate(L){
+function translatePool(L){
  /* HSK: chỉ dùng đúng câu dịch trong file HTML gốc của Nana,
-    đủ số câu của bài, không tự tạo câu mới, không lọc bỏ câu dài. */
- var pool=isBizLesson(L)
+    đủ số câu của bài, đúng thứ tự cũ, không tự tạo câu mới,
+    không xáo trộn, không lọc bỏ câu dài. */
+ return isBizLesson(L)
   ?L.words.map(function(w){var s=bizHardTr(L,w);return[s.vi,s.zh,s.py]})
-   :(L.translate||[]);
+  :(L.translate||[]);
+}
+function transDoneCount(L,pool){
+ var n=0;
+ pool.forEach(function(cur,i){if(String(S.transAns[L.id+'-'+i]||'').trim())n++});
+ return n;
+}
+function tabTranslate(L){
+ var pool=translatePool(L);
  if(!pool.length)return '<div class="panel">'+hwHead(t('Dịch câu','Translate sentences'),esc(L.title))+
   '<div class="empty"><p>'+t('Bài này chưa có câu dịch.','No translation sentences for this lesson yet.')+'</p></div></div>';
- if(!S.trans){S.trans={qs:shuffle(pool),i:0,score:0,checked:null,done:false}}
- var q=S.trans;
- if(q.done)return '<div class="panel center"><h3 style="font-size:26px">'+q.score+'/'+q.qs.length+'</h3><button class="btn green" onclick="S.trans=null;render()">↻ '+t('Làm lại','Again')+'</button></div>';
- var cur=q.qs[q.i];
- return '<div class="panel"><div class="sub">'+t('Câu','Sentence')+' '+(q.i+1)+'/'+q.qs.length+' · '+t('Điểm','Score')+' '+q.score+
- (isBizLesson(L)?' · '+t('Câu ngắn với từ thương mại của bài','Short sentences with this lesson’s business words'):'')+'</div>'+
- '<div class="qprog"><i style="width:'+Math.round(q.i/q.qs.length*100)+'%"></i></div>'+
- ''+
- '<div class="bigq" style="font-size:clamp(21px,3.4vw,28px)">'+esc(cur[0])+'</div>'+
- '<textarea class="ans zh" id="transAns" rows="2" placeholder="'+t('Gõ câu tiếng Trung…','Type the Chinese sentence…')+'"></textarea>'+
- (q.checked!==null?'<div class="feedback show '+(q.checked?'ok':'info')+'">'+
-   (q.checked?t('Đúng ý rồi! ⭐','Great, that matches!'):t('Đáp án mẫu:','Model answer:'))+
-   '<div class="zh" style="font-size:21px;margin-top:6px"><b>'+esc(cur[1])+'</b></div><div>'+esc(cur[2]||'')+'</div></div>':'')+
- '<div class="row">'+(q.checked===null?'<button class="btn" onclick="checkTrans()">'+t('Kiểm tra','Check')+'</button>'
-  :'<button class="btn ghost" onclick="speak(\''+esc(cur[1])+'\')">'+t('Nghe đáp án','Listen')+'</button><button class="btn green" onclick="nextTrans()">'+t('Câu tiếp','Next')+' →</button>')+'</div></div>';
+ /* Học viên đã nộp bài dịch của bài này thì hiện lại câu đã nộp để sửa/nộp lại */
+ var sub=null;
+ if(S.session&&S.session.role==='student')
+  sub=S.submissions.find(function(x){return x.student===S.session.name&&x.lessonId===L.id&&x.part==='translate'});
+ if(sub&&Array.isArray(sub.answers))pool.forEach(function(cur,i){
+  var key=L.id+'-'+i;
+  if(!(key in S.transAns)&&sub.answers[i])
+   S.transAns[key]=sub.answers[i].a===t('(chưa làm)','(blank)')?'':(sub.answers[i].a||'');
+ });
+ var done=transDoneCount(L,pool);
+ var head='<div class="panel">'+hwHead(t('Dịch Việt → Trung','Translate VI → ZH'),
+   t('Liệt kê đủ ','All ')+pool.length+t(' câu của bài theo thứ tự cũ. Gõ câu tiếng Trung cho từng câu, bấm Kiểm tra để tự soát, làm xong bấm “Nộp bài cho cô” ở cuối danh sách để cô nhận bài và chấm nhé.',
+     ' sentences of this lesson, in the original order. Type the Chinese for each sentence, tap Check to self-check, then submit at the end for your teacher to grade.'))+
+  '<div class="sub" id="trProgress" style="margin:0">'+t('Đã làm ','Done ')+done+'/'+pool.length+' '+t('câu','sentences')+'</div>'+
+  '<div class="qprog" style="margin:8px 0 0"><i id="trBar" style="width:'+Math.round(done/pool.length*100)+'%"></i></div></div>';
+ var cards=pool.map(function(cur,i){
+  var key=L.id+'-'+i,val=S.transAns[key]||'',checked=S.transCheck[key],show=!!S.transShow[key];
+  return '<article class="tr-card">'+
+   '<p class="tr-q">'+(i+1)+'. '+esc(cur[0])+'</p>'+
+   '<div class="tr-row">'+
+    '<textarea class="tr-input zh" id="trAns-'+i+'" rows="2" placeholder="'+t('Gõ câu tiếng Trung…','Type the Chinese sentence…')+'" aria-label="'+t('Câu dịch ','Translation ')+(i+1)+'" oninput="transInput('+i+',this.value)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();checkTransItem('+i+')}">'+esc(val)+'</textarea>'+
+    '<button type="button" class="tr-check" onclick="checkTransItem('+i+')">'+t('Kiểm tra','Check')+'</button>'+
+   '</div>'+
+   '<div class="tr-actions">'+
+    '<button type="button" class="tr-show" onclick="toggleTransAns('+i+')" aria-expanded="'+show+'">'+(show?t('Ẩn đáp án','Hide answer'):t('Xem đáp án','Show answer'))+'</button>'+
+    '<button type="button" class="tr-say" aria-label="'+t('Nghe đáp án','Listen to the answer')+'" title="'+t('Nghe đáp án','Listen to the answer')+'" data-say="'+esc(String(cur[1]||'').split('/')[0].trim())+'" onclick="speak(this.dataset.say)">'+spkIcon()+'</button>'+
+   '</div>'+
+   (checked!==undefined?'<div class="feedback show '+(checked?'ok':'bad')+'" id="trFb-'+i+'">'+
+     (checked?t('Đúng ý rồi! ⭐','Great, that matches the meaning! ⭐')
+             :t('Chưa đúng ý — em sửa lại rồi kiểm tra tiếp, hoặc bấm “Xem đáp án” để đối chiếu nhé.','Not quite — revise and check again, or tap “Show answer” to compare.'))+'</div>':'')+
+   (show?'<div class="tr-ans"><span class="zh">'+esc(cur[1])+'</span>'+(cur[2]?'<div class="py">'+esc(cur[2])+'</div>':'')+'</div>':'')+
+  '</article>';
+ }).join('');
+ var graded=sub&&sub.status==='graded';
+ var submit='<div class="panel"><div class="tr-submit-row">'+
+  (S.session&&S.session.role==='teacher'
+   ?'<button type="button" class="btn green" onclick="go(\'account\')">'+t('Xem bài học viên nộp để chấm','View student submissions to grade')+'</button>'
+   :'<button type="button" class="btn green" onclick="submitTranslate()">'+t('Nộp bài cho cô','Submit to teacher')+'</button>')+
+  '<span class="sub" style="margin:0" id="trSubmitNote">'+
+   (S.session&&S.session.role==='teacher'
+    ?t('Bài dịch học viên nộp sẽ hiện trong Tài khoản giáo viên → Bài nộp của học sinh để cô chấm và gửi trả điểm + nhận xét.',
+       'Student translation submissions appear in the teacher Account → Student submissions for grading.')
+    :(sub?(graded?t('Cô đã chấm bài dịch này. Sửa lại câu rồi bấm nộp lại nếu muốn cô chấm lại nhé.','Your teacher has graded this. Edit and submit again for re-grading.')
+                 :t('Đã nộp bài dịch cho cô — chờ cô chấm. Sửa lại câu rồi bấm nộp lại nếu muốn cập nhật.','Submitted — waiting for grading. Edit and submit again to update.'))
+         :t('Làm đủ '+pool.length+' câu rồi nộp, bài sẽ gửi sang tài khoản giáo viên của cô để cô chấm.','Finish all '+pool.length+' sentences and submit — your work goes to your teacher account for grading.')))+
+  '</span></div><div id="hwResult"></div>'+
+  (S.session&&S.session.role==='student'
+   ?'<div class="teacher-comment"><h4>'+t('Nhận xét của cô','Teacher comment')+(graded&&sub.score?' · '+t('Điểm','Score')+' '+esc(sub.score)+'/10':'')+'</h4>'+
+     '<div class="box'+(graded?'':' empty')+'">'+(graded?esc(sub.comment):t('Cô chưa nhận xét bài dịch này. Sau khi cô chấm, điểm + lời nhận xét sẽ hiện ở đây và trong mục Tài khoản của em.','No comment yet. After grading, your score and teacher comment will appear here and in your Account.'))+'</div></div>'
+   :'')+
+ '</div>';
+ return head+'<div class="tr-list">'+cards+'</div>'+submit;
 }
-function cleanCn(s){return String(s||'').replace(/[\s，。！？、；：,.!?;:'"“”‘’（）()]/g,'')}
-function checkTrans(){
- var q=S.trans,cur=q.qs[q.i],v=cleanCn($('transAns').value),a=cleanCn(cur[1]);
- var hit=0;for(var i=0;i<a.length;i++)if(v.indexOf(a[i])>=0)hit++;
- q.checked=v.length>0&&(v===a||hit/Math.max(a.length,1)>=0.75);
- if(q.checked){q.score++;addXP(8)}
- render();
+function renderKeepScroll(){var y=window.scrollY;render();window.scrollTo({top:y})}
+function transInput(i,val){
+ var L=S.lesson;if(!L)return;
+ var key=L.id+'-'+i;
+ S.transAns[key]=val;
+ if(S.transCheck[key]!==undefined){
+  delete S.transCheck[key];
+  var fb=$('trFb-'+i);if(fb)fb.style.display='none';
+ }
+ var pool=translatePool(L),done=transDoneCount(L,pool);
+ var p=$('trProgress');if(p)p.textContent=t('Đã làm ','Done ')+done+'/'+pool.length+' '+t('câu','sentences');
+ var b=$('trBar');if(b)b.style.width=Math.round(done/pool.length*100)+'%';
 }
-function nextTrans(){var q=S.trans;q.i++;q.checked=null;if(q.i>=q.qs.length){q.done=true;addXP(10)}render()}
+function cleanCn(s){return String(s||'').replace(/[\s，。！？、；：,.!?;:'"“”‘’（）()/／]/g,'')}
+function transMatch(v,ans){
+ var vv=cleanCn(v);if(!vv)return false;
+ return String(ans||'').split(/[/／]/).some(function(part){
+  var a=cleanCn(part);if(!a)return false;
+  if(vv===a)return true;
+  var hit=0;for(var i=0;i<a.length;i++)if(vv.indexOf(a[i])>=0)hit++;
+  return hit/Math.max(a.length,1)>=0.75;
+ });
+}
+function checkTransItem(i){
+ var L=S.lesson,pool=translatePool(L),cur=pool[i];if(!cur)return;
+ var key=L.id+'-'+i,v=String(S.transAns[key]||'').trim();
+ if(!v){
+  toast(t('Em gõ câu tiếng Trung cho câu '+(i+1)+' trước nhé','Type your Chinese sentence for sentence '+(i+1)+' first'));
+  var el=$('trAns-'+i);if(el)el.focus();
+  return;
+ }
+ var ok=transMatch(v,cur[1]);
+ S.transCheck[key]=ok;
+ if(ok&&!S.transXp[key]){S.transXp[key]=1;addXP(8)}
+ renderKeepScroll();
+}
+function toggleTransAns(i){
+ var key=S.lesson.id+'-'+i;
+ S.transShow[key]=!S.transShow[key];
+ renderKeepScroll();
+}
+function submitTranslate(){
+ var L=S.lesson,pool=translatePool(L);
+ if(!S.session||S.session.role!=='student'||!apiToken()){submitHomework('translate');return}
+ var missing=[];
+ pool.forEach(function(cur,i){if(!String(S.transAns[L.id+'-'+i]||'').trim())missing.push(i)});
+ if(missing.length){
+  toast(t('Còn '+missing.length+' câu chưa làm — làm đủ rồi nộp cho cô nhé','Still '+missing.length+' unfinished — finish them before submitting'));
+  var el=$('trAns-'+missing[0]);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el.focus()},350)}
+  return;
+ }
+ submitHomework('translate');
+}
 function tabGrammar(L){
  return '<div class="panel"><div class="toolbar" style="margin-top:0">'+
  '<button class="pill '+(S.showPy?'on':'')+'" onclick="S.showPy=!S.showPy;render()">Pinyin</button>'+
@@ -5531,6 +5651,7 @@ function mapSubmission(x){
  var meta={};try{meta=JSON.parse(x.content||'{}')}catch(e){}
  var answers=Array.isArray(meta.answers)?meta.answers:[{q:x.title||'',a:x.content||''}];
  return {id:x.id,apiId:x.id,student:x.display_name||x.student_name||x.username||meta.student||'',
+  level:meta.level||'',levelLabel:meta.levelLabel||'',
   lessonId:meta.lessonId||'',lessonNo:meta.lessonNo||'',lessonTitle:meta.lessonTitle||x.title||'',
   part:meta.part||'',partLabel:meta.partLabel||x.title||'',answers:answers,
   status:x.status==='reviewed'?'graded':'pending',score:(x.score==null?'':String(x.score)),
@@ -5593,17 +5714,21 @@ function submitHomework(part){
  var answers=[],missing=0;
  if(part==='read'){
   for(var q=11;q<=24;q++){var a=S.readAns[L.id+'-'+q]||'';if(!a)missing++;answers.push({q:t('Câu ','Question ')+q,a:a||t('(chưa chọn)','(blank)')})}
+ }else if(part==='translate'){
+  translatePool(L).forEach(function(cur,i){var a=String(S.transAns[L.id+'-'+i]||'').trim();if(!a)missing++;answers.push({q:(i+1)+'. '+cur[0],a:a||t('(chưa làm)','(blank)')})});
  }else{
   (L.homework||[]).forEach(function(x,i){var a=(S.hwSent[L.id+'-'+i]||'').trim();if(!a)missing++;answers.push({q:x[0]+' ('+x[1]+') — '+x[2],a:a||t('(chưa làm)','(blank)')})});
  }
  if(missing){toast(t('Còn ','Still ')+missing+t(' câu chưa làm — làm đủ rồi nộp nhé',' unfinished — finish them first'));return}
- var partLabel=part==='read'?t('Đọc hiểu','Reading'):t('Đặt câu','Sentences');
- var meta={student:S.session.name,lessonId:L.id,lessonNo:L.n,lessonTitle:L.title,part:part,partLabel:partLabel,answers:answers};
+ var partLabel=part==='read'?t('Đọc hiểu','Reading'):part==='translate'?t('Dịch Việt → Trung','Translate VI → ZH'):t('Đặt câu','Sentences');
+ var cfg=LEVELS.find(function(l){return l.id===S.level});
+ var levelLabel=cfg?cfg.label:'';
+ var meta={student:S.session.name,level:S.level,levelLabel:levelLabel,lessonId:L.id,lessonNo:L.n,lessonTitle:L.title,part:part,partLabel:partLabel,answers:answers};
  var el=$('hwResult');
  if(el)el.innerHTML='<div class="feedback show info">'+t('Đang nộp bài cho cô…','Submitting…')+'</div>';
- apiFetch('/api/submissions',{method:'POST',body:{title:partLabel+' · '+t('Bài','Lesson')+' '+L.n+' — '+L.title,content:JSON.stringify(meta)}})
+ apiFetch('/api/submissions',{method:'POST',body:{title:(levelLabel?levelLabel+' · ':'')+partLabel+' · '+t('Bài','Lesson')+' '+L.n+' — '+L.title,content:JSON.stringify(meta)}})
  .then(function(d){
-  var sub={id:d.id||Date.now(),apiId:d.id||null,student:S.session.name,lessonId:L.id,lessonNo:L.n,lessonTitle:L.title,
+  var sub={id:d.id||Date.now(),apiId:d.id||null,student:S.session.name,level:S.level,levelLabel:levelLabel,lessonId:L.id,lessonNo:L.n,lessonTitle:L.title,
    part:part,partLabel:partLabel,answers:answers,status:'pending',score:'',comment:'',
    time:new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})};
   S.submissions=S.submissions.filter(function(x){return !(x.student===sub.student&&x.lessonId===sub.lessonId&&x.part===sub.part)});
@@ -5636,7 +5761,7 @@ function gradeSubmission(id){
 }
 function submissionCard(sub,forTeacher){
  var graded=sub.status==='graded';
- var html='<article class="sub-card"><h4>'+esc(sub.partLabel)+' · '+t('Bài','Lesson')+' '+esc(sub.lessonNo)+' — '+esc(sub.lessonTitle)+'</h4>'+
+ var html='<article class="sub-card"><h4>'+(sub.levelLabel?esc(sub.levelLabel)+' · ':'')+esc(sub.partLabel)+' · '+t('Bài','Lesson')+' '+esc(sub.lessonNo)+' — '+esc(sub.lessonTitle)+'</h4>'+
   '<div class="sub-meta">'+(forTeacher?esc(sub.student)+' · ':'')+t('Nộp lúc ','Submitted ')+esc(sub.time)+' · '+
   '<span class="badge-status'+(graded?' graded':'')+'">'+(graded?t('Đã chấm','Graded'):(sub.updated?t('Học sinh đã sửa — chờ chấm lại','Edited — waiting for re-grading'):t('Chờ cô chấm','Waiting for grading')))+'</span></div>'+
   sub.answers.map(function(x){return '<div class="sub-ans"><b class="zh">'+esc(x.q)+'</b><br><span class="zh">'+esc(x.a)+'</span></div>'}).join('');
@@ -5705,7 +5830,7 @@ function viewAccount(){
     :'<div class="empty"><p>'+t('Chưa có học viên đăng ký. Học viên tự đăng ký trên web rồi cô duyệt tại đây.','No registered students yet.')+'</p></div>')+'</div>'+
   '<div class="panel"><h3 style="margin-top:0">'+t('Bài nộp của học sinh','Student submissions')+' · '+subs.length+' ('+pending+' '+t('chờ chấm','waiting')+')</h3>'+
    (subs.length?subs.map(function(x){return submissionCard(x,true)}).join('')
-    :'<div class="empty"><p>'+t('Chưa có bài nộp. Học sinh nộp bài Đặt câu / Đọc hiểu thì bài sẽ hiện ở đây để cô chấm và gửi trả.','No submissions yet.')+'</p></div>')+'</div>';
+    :'<div class="empty"><p>'+t('Chưa có bài nộp. Học sinh nộp bài Dịch / Đặt câu / Đọc hiểu thì bài sẽ hiện ở đây để cô chấm và gửi trả.','No submissions yet.')+'</p></div>')+'</div>';
  }
  loadMySubmissions();
  var mine=S.submissions.filter(function(x){return !x.student||x.student===ses.name});
@@ -5714,7 +5839,7 @@ function viewAccount(){
   ' <button class="btn ghost" style="min-height:42px;padding:8px 14px" onclick="S.myLoaded=false;render()">'+t('Làm mới','Refresh')+'</button></h3>'+
   (S.myLoading?'<p class="sub">'+t('Đang tải bài nộp…','Loading submissions…')+'</p>':'')+
   (mine.length?mine.map(function(x){return submissionCard(x,false)}).join('')
-   :'<div class="empty"><p>'+t('Em chưa nộp bài nào. Vào HSK 3 → Đặt câu hoặc Đọc hiểu, làm bài rồi bấm “Nộp bài cho cô” nhé.','No submissions yet. Open HSK 3 → Sentences or Reading, finish and submit.')+'</p>'+
+   :'<div class="empty"><p>'+t('Em chưa nộp bài nào. Vào một bài học → Dịch (hoặc HSK 3 → Đặt câu / Đọc hiểu), làm bài rồi bấm “Nộp bài cho cô” nhé.','No submissions yet. Open HSK 3 → Sentences or Reading, finish and submit.')+'</p>'+
      '<button class="btn green" onclick="openLevel(\'hsk3\')">'+t('Vào bài tập HSK 3','Open HSK 3 homework')+'</button></div>')+'</div>';
 }
 function viewMe(){
