@@ -1831,6 +1831,12 @@ textarea.ans{max-width:100%;min-width:0}
 .kahoot-timerwrap{display:flex;align-items:center;gap:12px;margin-top:16px}
 .kahoot-timerwrap .secs{font-size:22px;font-weight:900;min-width:44px;text-align:center}
 .kahoot-timerwrap .kahoot-timer{flex:1;margin:0}
+.kahoot-board.all{max-height:440px;overflow-y:auto}
+.kahoot-row .gain{font-weight:900;color:#8FE388;min-width:64px;text-align:right}
+.kahoot-gate{background:rgba(243,185,42,.16);border:1.5px solid #F3B92A;border-radius:18px;
+ padding:18px;text-align:center;line-height:1.65;font-weight:800;margin:14px 0}
+.kahoot-live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8FE388;
+ margin-right:7px;vertical-align:middle}
 .kahoot-row .arrow{font-weight:900;min-width:52px;text-align:right}
 .kahoot-row .arrow.up{color:#8FE388}.kahoot-row .arrow.down{color:#FFB3A7}
 .kahoot-podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:20px 0 6px}
@@ -2596,6 +2602,20 @@ function regCatOfStudent(u){
  if(direct)return direct;
  var m=String(u.display_name||u.name||'').match(/·\s*Lớp\s+(.+)$/);
  return m?regCatOfText(m[1]):'';
+}
+/* Lớp của tài khoản đang đăng nhập: ưu tiên mã lớp đã lưu trong phiên,
+   sau đó mới suy từ tên lớp hiển thị (máy chủ hiện chỉ trả tên lớp
+   trong display_name dạng "Tên · Lớp HSK3"). */
+function myClassCat(){
+ if(!S.session||S.session.role!=='student')return '';
+ return S.session.classCat||regCatOfText(S.session.className||'');
+}
+/* Đăng ký/đăng nhập xong vào thẳng mục học của lớp đã chọn,
+   không dừng ở trang Tài khoản. Chưa rõ lớp thì ở lại trang hiện tại. */
+function goToMyClass(){
+ var cat=myClassCat();
+ if(cat){openLevel(cat);return true}
+ render();return false;
 }
 /* Nhận xét Đặt câu theo từng câu: lưu trong trường feedback của máy chủ
    dưới dạng có dấu mốc + JSON, đọc lại tách đúng từng câu. */
@@ -4142,31 +4162,76 @@ function dtuSegTokens(seg){
  });
  return out;
 }
-function dtuGameQuestions(les,seg){
+/* Phòng Kahoot Đọc 4: tối đa 50 người chơi cùng lúc (40 bạn trong lớp
+   thoải mái). Chỉ tài khoản đăng ký lớp Tiếng Trung Duy Tân mới vào
+   chơi; giáo viên tạo phòng, bấm Bắt đầu và xem bảng xếp hạng trực
+   tiếp đổi sau mỗi câu. Điểm/tiến trình phòng đồng bộ qua máy chủ:
+     POST /api/kahoot-rooms                  (giáo viên tạo phòng)
+     POST /api/kahoot-rooms/:pin/join        (học viên DTU vào phòng)
+     POST /api/kahoot-rooms/:pin/start       (giáo viên bắt đầu câu 1)
+     POST /api/kahoot-rooms/:pin/reveal      (giáo viên hiện đáp án)
+     POST /api/kahoot-rooms/:pin/next        (giáo viên sang câu/kết thúc)
+     POST /api/kahoot-rooms/:pin/segment     (giáo viên chuyển đoạn)
+     POST /api/kahoot-rooms/:pin/answer      (học viên gửi đáp án+điểm)
+     GET  /api/kahoot-rooms/:pin             (trạng thái phòng+người chơi)
+   GET trả {room:{pin,lesson,segment,phase,qi,started_at,capacity},
+   players:[{username,nickname,avatar,score,correct,answered_qi,
+   last_earned}]}. Web hỏi lại trạng thái mỗi 2–3 giây. Máy chủ chưa có
+   các điểm này (404) thì web báo rõ và chỉ cho chơi luyện tập trên
+   máy này, không hiện điểm lớp giả. */
+var KAHOOT_CAPACITY=50;
+function kahootSortPlayers(players){
+ return (players||[]).slice().sort(function(a,b){
+  return ((b.score||0)-(a.score||0))||((b.correct||0)-(a.correct||0))||
+   String(a.nickname||a.name||'').localeCompare(String(b.nickname||b.name||''));
+ });
+}
+function kahootCanJoin(count,capacity){return count<(capacity||KAHOOT_CAPACITY)}
+function kahootRankMap(rows){
+ var m={};(rows||[]).forEach(function(r,i){m[r.username||r.name]=i+1});return m;
+}
+/* Xáo trộn có hạt giống theo PIN+bài+đoạn: mọi máy trong phòng ra
+   đúng cùng thứ tự câu hỏi và đáp án như nhau. */
+function kahootSeedRng(seedStr){
+ var h=2166136261,s=String(seedStr||'');
+ for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return function(){
+  h=(h+0x6D2B79F5)|0;var x=h;
+  x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);
+  return ((x^(x>>>14))>>>0)/4294967296;
+ };
+}
+function shuffleWith(a,rng){
+ a=a.slice();
+ for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp}
+ return a;
+}
+function dtuGameQuestions(les,seg,rng){
+ var sh=function(a){return rng?shuffleWith(a,rng):shuffle(a)};
  var segPool=dtuSegVocab(les,seg);
  var pool=segPool.slice();
  dtuLessonVocab(les).forEach(function(w){if(!pool.some(function(p){return p.hz===w.hz}))pool.push(w)});
  var qs=[];
  if(segPool.length&&pool.length>=4){
   /* Chỉ hỏi từ của đúng đoạn này; đoạn ít từ thì hỏi cả hai chiều. */
-  var picks=shuffle(segPool.slice()).slice(0,Math.min(6,segPool.length));
+  var picks=sh(segPool.slice()).slice(0,Math.min(6,segPool.length));
   var rounds=picks.map(function(w,qi){return {w:w,type:qi%2}});
   if(segPool.length<6){
    picks.forEach(function(w,qi){rounds.push({w:w,type:(qi+1)%2})});
-   rounds=shuffle(rounds).slice(0,Math.min(6,rounds.length));
+   rounds=sh(rounds).slice(0,Math.min(6,rounds.length));
   }
   rounds.forEach(function(round,qi){
    var w=round.w;
-   var others=shuffle(pool.filter(function(p){return p.hz!==w.hz})).slice(0,3);
+   var others=sh(pool.filter(function(p){return p.hz!==w.hz})).slice(0,3);
    var meaning=DTU_MEANING[w.hz]||(w.rest||'').split(/\sBộ\s/)[0].slice(0,72);
    if(round.type===0){
     qs.push({prompt:w.hz,sub:t('Từ này đọc và nghĩa là gì?','How is this word read and what does it mean?'),
-     opts:shuffle([w].concat(others)).map(function(o){
+     opts:sh([w].concat(others)).map(function(o){
       return {text:o.py+' · '+(DTU_MEANING[o.hz]||(o.rest||'').split(/\sBộ\s/)[0].slice(0,72)),ok:o.hz===w.hz}}),
      explain:w.hz+' '+w.py+' — '+meaning});
    }else{
     qs.push({prompt:meaning,sub:t('Chọn từ tiếng Trung đúng','Choose the correct Chinese word'),
-     opts:shuffle([w].concat(others)).map(function(o){return {text:o.hz+' · '+o.py,ok:o.hz===w.hz}}),
+     opts:sh([w].concat(others)).map(function(o){return {text:o.hz+' · '+o.py,ok:o.hz===w.hz}}),
      explain:w.hz+' '+w.py+' — '+meaning});
    }
   });
@@ -4177,50 +4242,72 @@ function dtuGameQuestions(les,seg){
    if(L.n===les.n&&sg===seg)return;
    dtuSegTokens(sg).forEach(function(w){if(toks.indexOf(w)<0&&otherToks.indexOf(w)<0)otherToks.push(w)});
   })});
-  shuffle(toks.slice()).slice(0,Math.min(6,toks.length)).forEach(function(w){
-   var others=shuffle(otherToks.slice()).slice(0,3);
+  sh(toks.slice()).slice(0,Math.min(6,toks.length)).forEach(function(w){
+   var others=sh(otherToks.slice()).slice(0,3);
    qs.push({prompt:t('Từ nào xuất hiện trong đoạn vừa học?','Which word appeared in this segment?'),
     sub:t('Nhớ lại bài khóa đoạn này nhé','Recall this segment of the text'),
-    opts:shuffle([{text:w,ok:true}].concat(others.map(function(o){return {text:o,ok:false}}))),
+    opts:sh([{text:w,ok:true}].concat(others.map(function(o){return {text:o,ok:false}}))),
     explain:t('Đáp án: ','Answer: ')+w});
   });
  }
  return qs;
+}
+function dtuGameIsTeacher(){return !!(S.session&&S.session.role==='teacher')}
+function dtuGameIsDTUStudent(){
+ return !!(S.session&&S.session.role==='student'&&myClassCat()==='dtu');
+}
+function dtuGameRng(){
+ var g=DTU_GAME;
+ return (g&&g.pin)?kahootSeedRng(g.pin+'|'+g.lesson.n+'|'+(g.segIdx+1)):null;
+}
+function dtuGameRegenQs(){
+ var g=DTU_GAME;if(!g)return;
+ g.qs=dtuGameQuestions(g.lesson,g.seg,dtuGameRng());
 }
 function dtuOpenGame(lessonN,segIdx){
  var les=DTU_DOC4.find(function(l){return l.n===lessonN});
  var seg=dtuSegments(les).segs[segIdx];
  /* Một phòng duy nhất: PIN, học viên, điểm và xếp hạng giữ nguyên khi chuyển đoạn */
  var old=(DTU_GAME&&DTU_GAME.lesson.n===lessonN&&DTU_GAME.pin)?DTU_GAME:null;
- if(old&&old.timer)clearInterval(old.timer);
- DTU_GAME={lesson:les,segIdx:segIdx,seg:seg,phase:'lobby',qs:dtuGameQuestions(les,seg),
+ if(old){if(old.timer)clearInterval(old.timer);dtuGamePollStop(old)}
+ DTU_GAME={lesson:les,segIdx:segIdx,seg:seg,phase:'lobby',qs:[],
   qi:0,score:old?old.score:0,segScore:0,streak:0,picked:-1,earned:0,timer:null,left:15,startedAt:0,
   correct:old?old.correct:0,segCorrect:0,
   pin:old?old.pin:'',nick:old?old.nick:(S.session?S.session.name:''),avatar:old?old.avatar:storedAvatarId(),
   joined:old?old.joined:false,host:old?old.host:false,paused:false,
-  prevRank:old?old.prevRank:0,wrongs:old?old.wrongs:[],capacity:50};
+  prevRank:old?old.prevRank:0,wrongs:old?old.wrongs:[],capacity:KAHOOT_CAPACITY,
+  players:old?old.players:[],serverOk:old?old.serverOk:null,pollTimer:null,
+  stateSig:'',rankAtQStart:old?old.rankAtQStart:{},practice:false};
+ dtuGameRegenQs();
  if(typeof loadWorld==='function')loadWorld(true);
  if(typeof loadLeaderboard==='function')loadLeaderboard();
  render();
+ if(DTU_GAME.pin)dtuGamePollStart();
  setTimeout(function(){
   var el=document.getElementById('dtuGamePanel');
   if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
  },60);
 }
 function dtuCloseGame(){
- if(DTU_GAME&&DTU_GAME.timer)clearInterval(DTU_GAME.timer);
+ if(DTU_GAME){if(DTU_GAME.timer)clearInterval(DTU_GAME.timer);dtuGamePollStop(DTU_GAME)}
  DTU_GAME=null;render();
 }
-function dtuGameSwitchSeg(segIdx){
+function dtuGameSwitchSeg(segIdx,fromServer){
  var g=DTU_GAME;if(!g)return;
+ if(!fromServer&&!dtuGameIsTeacher()&&g.serverOk!==false&&g.joined){
+  toast(t('Cô chuyển đoạn cho cả lớp nhé, em chờ trong phòng.','Your teacher switches segments for the class — please wait in the room.'));
+  return;
+ }
  if(g.timer)clearInterval(g.timer);
  var seg=dtuSegments(g.lesson).segs[segIdx];
  if(!seg)return;
- g.segIdx=segIdx;g.seg=seg;g.qs=dtuGameQuestions(g.lesson,seg);
- g.phase='lobby';g.qi=0;g.picked=-1;g.earned=0;g.segScore=0;g.segCorrect=0;g.paused=false;
- if(typeof apiFetch==='function'&&apiToken()&&g.pin){
+ g.segIdx=segIdx;g.seg=seg;dtuGameRegenQs();
+ g.phase='lobby';g.qi=0;g.picked=-1;g.earned=0;g.segScore=0;g.segCorrect=0;g.paused=false;g.practice=false;g.xpAwarded=false;
+ if(!fromServer&&dtuGameIsTeacher()&&typeof apiFetch==='function'&&apiToken()&&g.pin){
   apiFetch('/api/kahoot-rooms/'+g.pin+'/segment',{method:'POST',
-   body:{segment:segIdx+1,capacity:50}}).catch(function(){});
+   body:{segment:segIdx+1,capacity:KAHOOT_CAPACITY}})
+   .then(function(d){dtuGameApplyState(d)})
+   .catch(function(e){dtuGameServerError(e)});
  }
  dtuGameRefresh();
  var el=document.getElementById('dtuGamePanel');
@@ -4228,81 +4315,247 @@ function dtuGameSwitchSeg(segIdx){
 }
 function dtuGameSegChips(){
  var g=DTU_GAME,segs=dtuSegments(g.lesson).segs;
+ if(!dtuGameIsTeacher()&&g.serverOk!==false)return '';
  return '<div class="kahoot-foot" style="margin:10px 0 2px">'+segs.map(function(sg,si){
   return '<button type="button" class="btn '+(si===g.segIdx?'green':'ghost')+'" '+
    'onclick="dtuGameSwitchSeg('+si+')" aria-pressed="'+(si===g.segIdx)+'">'+
    (si+1)+'</button>';
  }).join('')+'</div>';
 }
+/* ----- Đồng bộ phòng qua máy chủ ----- */
+function dtuGameServerError(e){
+ var g=DTU_GAME;if(!g)return;
+ if(e&&e.status===404){
+  /* Máy chủ chưa có điểm nối phòng game: báo rõ, chơi luyện tập tại máy. */
+  if(g.serverOk!==false){g.serverOk=false;dtuGamePollStop(g);dtuGameRefresh()}
+ }
+}
+function dtuGamePollStop(g){
+ g=g||DTU_GAME;
+ if(g&&g.pollTimer){clearTimeout(g.pollTimer);g.pollTimer=null}
+}
+function dtuGamePollStart(){
+ var g=DTU_GAME;
+ if(!g||!g.pin||g.pollTimer||g.serverOk===false)return;
+ if(typeof apiFetch!=='function'||!apiToken())return;
+ var tick=function(){
+  if(!DTU_GAME||DTU_GAME!==g||!g.pin)return;
+  g.pollTimer=null;
+  apiFetch('/api/kahoot-rooms/'+g.pin).then(function(d){
+   dtuGameApplyState(d);
+  }).catch(function(e){dtuGameServerError(e)}).then(function(){
+   if(DTU_GAME===g&&g.pin&&g.serverOk!==false&&!g.pollTimer){
+    /* Sảnh/bảng điểm hỏi nhanh để thấy bạn vào phòng và điểm đổi;
+       lúc đang trả lời hỏi chậm hơn cho nhẹ máy chủ khi 40 bạn cùng chơi. */
+    g.pollTimer=setTimeout(tick,g.phase==='ask'?3000:2000);
+   }
+  });
+ };
+ g.pollTimer=setTimeout(tick,300);
+}
+function dtuGameNormalizePlayers(list){
+ return (Array.isArray(list)?list:[]).map(function(p){
+  return {username:p.username||'',nickname:p.nickname||p.name||p.display_name||'',
+   avatar:p.avatar||'',score:+p.score||0,correct:+p.correct||0,
+   answered_qi:(p.answered_qi!=null?+p.answered_qi:(p.answered!=null?+p.answered:0)),
+   last_earned:+p.last_earned||0};
+ }).filter(function(p){return p.nickname});
+}
+function dtuGameApplyState(d){
+ var g=DTU_GAME;if(!g||!d)return;
+ var room=d.room||d;
+ var players=dtuGameNormalizePlayers(d.players||room.players);
+ if(d.players||room.players)g.players=players;
+ if(room.capacity)g.capacity=+room.capacity||KAHOOT_CAPACITY;
+ g.serverOk=true;
+ /* Điểm của mình theo máy chủ là chuẩn khi đã đồng bộ. */
+ if(dtuGameIsDTUStudent()){
+  var mine=g.players.filter(function(p){
+   return p.username&&S.session&&p.username===S.session.username})[0];
+  if(mine&&g.phase!=='ask')g.score=mine.score;
+ }
+ var sig=JSON.stringify([room.phase,room.qi,room.segment,
+  g.players.map(function(p){return [p.username,p.score,p.answered_qi]})]);
+ var changed=sig!==g.stateSig;g.stateSig=sig;
+ /* Cô chuyển đoạn: học viên tự theo sang đoạn mới, giữ nguyên điểm. */
+ if(!dtuGameIsTeacher()&&room.segment&&(+room.segment-1)!==g.segIdx){
+  dtuGameSwitchSeg(+room.segment-1,true);
+  toast(t('Cô chuyển sang đoạn ','Teacher moved to segment ')+room.segment+' — '+
+   t('chờ cô bấm Bắt đầu nhé.','wait for the teacher to press Start.'));
+  return;
+ }
+ if(room.phase==='ask'&&typeof room.qi==='number'){
+  if(g.phase==='lobby'||g.phase==='done'||g.qi!==room.qi){
+   dtuGameEnterAsk(room.qi,room.started_at);
+   return;
+  }
+ }
+ if(room.phase==='board'&&g.phase==='ask'&&!dtuGameIsTeacher()){
+  /* Cô hiện đáp án khi em chưa kịp chọn: tính là chưa trả lời câu này. */
+  dtuGamePick(-1);return;
+ }
+ if(room.phase==='done'&&g.phase!=='done'){
+  if(g.timer)clearInterval(g.timer);
+  g.phase='done';g.xpGain=Math.max(5,Math.round((g.segScore||0)/50));
+  if(!dtuGameIsTeacher()&&!g.xpAwarded){g.xpAwarded=true;if(typeof addXP==='function')addXP(g.xpGain)}
+  dtuGameRefresh();return;
+ }
+ if(room.phase==='lobby'&&g.phase!=='lobby'&&!dtuGameIsTeacher()){
+  if(g.timer)clearInterval(g.timer);
+  g.phase='lobby';g.qi=0;g.picked=-1;dtuGameRefresh();return;
+ }
+ if(!changed)return;
+ if(g.phase==='ask'&&!dtuGameIsTeacher()){
+  /* Đang trả lời: chỉ cập nhật số bạn đã trả lời, không vẽ lại nút đáp án. */
+  var chip=document.getElementById('dtuAnsweredChip');
+  if(chip)chip.textContent=dtuGameAnsweredText();
+  return;
+ }
+ dtuGameRefresh();
+}
+function dtuGameAnsweredCount(){
+ var g=DTU_GAME;
+ return (g.players||[]).filter(function(p){return p.answered_qi>=g.qi+1}).length;
+}
+function dtuGameAnsweredText(){
+ var g=DTU_GAME,total=(g.players||[]).length;
+ return t('Đã trả lời ','Answered ')+dtuGameAnsweredCount()+'/'+total;
+}
+function dtuGameEnterAsk(qi,startedAt){
+ var g=DTU_GAME;if(!g)return;
+ g.rankAtQStart=kahootRankMap(dtuGameRows());
+ g.qi=qi;g.phase='ask';g.picked=-1;g.earned=0;g.paused=false;
+ if(qi===0){g.segScore=0;g.segCorrect=0;g.streak=0}
+ g.startedAt=startedAt?(+startedAt>1e12?+startedAt:+startedAt*1000):Date.now();
+ dtuGameRefresh();dtuGameTimer(true);
+}
 function dtuGameRows(){
- var g=DTU_GAME,rows=(RANK.rows||[]).slice();
- (WORLD.people||[]).forEach(function(p){
-  if(!rows.some(function(r){return r.name===p.name||(p.username&&r.username===p.username)}))
-   rows.push({name:p.name,username:p.username,total:(p.xp!=null?p.xp:0)});
- });
- var meName=g.nick||(S.session?S.session.name:t('Bạn','You'));
- var meIdx=-1;
- rows.forEach(function(r,i){
-  if((S.session&&r.username&&r.username===S.session.username)||r.name===meName||(S.session&&r.name===S.session.name))meIdx=i;
- });
- var mine=myVocabStats();
- if(meIdx>=0)rows[meIdx]={name:meName,total:rows[meIdx].total+g.score,me:true};
- else rows.push({name:meName,total:mine.total+g.score,me:true});
- rows.sort(function(a,b){return b.total-a.total});
- return rows;
+ var g=DTU_GAME;
+ if(g.players&&g.players.length){
+  var rows=kahootSortPlayers(g.players).map(function(p){
+   return {name:p.nickname,username:p.username,total:p.score,correct:p.correct,
+    earned:p.last_earned,answered:p.answered_qi,
+    me:!!(S.session&&S.session.role==='student'&&p.username&&p.username===S.session.username)};
+  });
+  if(dtuGameIsDTUStudent()&&!rows.some(function(r){return r.me})){
+   rows.push({name:g.nick||S.session.name,username:S.session.username,
+    total:g.score,earned:g.earned,me:true});
+   rows=kahootSortPlayers(rows.map(function(r){
+    return {nickname:r.name,username:r.username,score:r.total,correct:r.correct||0,
+     last_earned:r.earned||0,answered_qi:r.answered||0,me:r.me};
+   })).map(function(p){
+    return {name:p.nickname,username:p.username,total:p.score,correct:p.correct,
+     earned:p.last_earned,answered:p.answered_qi,me:!!p.me};
+   });
+  }
+  return rows;
+ }
+ /* Chưa đồng bộ được với máy chủ: chỉ hiện điểm thật trên máy này,
+    không lấy điểm từ vựng/XP của lớp giả làm điểm game. */
+ if(dtuGameIsTeacher())return [];
+ return [{name:g.nick||(S.session?S.session.name:t('Bạn','You')),
+  username:S.session?S.session.username:'',total:g.score,earned:g.earned,me:true}];
 }
 function dtuGameBoardHTML(){
- var g=DTU_GAME,rows=dtuGameRows();
+ var g=DTU_GAME,rows=dtuGameRows(),isTeacher=dtuGameIsTeacher();
  var myRank=rows.findIndex(function(r){return r.me})+1;
- var arrow='—',arrowCls='';
- if(g.prevRank&&myRank<g.prevRank){arrow='▲ '+(g.prevRank-myRank);arrowCls='up'}
- else if(g.prevRank&&myRank>g.prevRank){arrow='▼ '+(myRank-g.prevRank);arrowCls='down'}
- var top=rows.slice(0,10);
- if(myRank>10)top.push(rows[myRank-1]);
- var html='<div class="kahoot-board"><h4>🏆 '+t('Bảng xếp hạng học viên','Student leaderboard')+'</h4>'+
-  top.map(function(r){
+ var before=g.rankAtQStart||{};
+ /* Giáo viên thấy toàn bộ bảng (tối đa 50 bạn, cuộn trong khung);
+    học viên thấy 10 bạn đầu + vị trí của mình. */
+ var shown=isTeacher?rows:rows.slice(0,10);
+ if(!isTeacher&&myRank>10)shown=shown.concat([rows[myRank-1]]);
+ var html='<div class="kahoot-board'+(isTeacher?' all':'')+'"><h4>'+
+  (g.serverOk===true?'<span class="kahoot-live" aria-hidden="true"></span>':'')+'🏆 '+
+  (isTeacher?t('Bảng xếp hạng trực tiếp — đổi sau mỗi câu','Live leaderboard — updates after every question')
+            :t('Bảng xếp hạng của lớp','Class leaderboard'))+
+  (rows.length?' · '+rows.length+' '+t('bạn','players'):'')+'</h4>'+
+  shown.map(function(r){
    var i=rows.indexOf(r);
+   var prev=before[r.username||r.name]||0;
+   var arrow='—',arrowCls='';
+   if(prev&&i+1<prev){arrow='▲ '+(prev-(i+1));arrowCls='up'}
+   else if(prev&&i+1>prev){arrow='▼ '+((i+1)-prev);arrowCls='down'}
    return '<div class="kahoot-row'+(r.me?' me':'')+'"><span class="no">'+(i+1)+'</span>'+
     '<span class="nm">'+esc(r.name)+(r.me?' ('+t('Bạn','You')+')':'')+'</span>'+
-    (r.me?'<span class="arrow '+arrowCls+'">'+arrow+'</span>':'')+
+    '<span class="arrow '+arrowCls+'">'+arrow+'</span>'+
+    (g.phase!=='ask'&&r.earned?'<span class="gain">+'+r.earned+'</span>':'')+
     '<span class="pt">'+r.total+' '+t('điểm','pts')+'</span></div>';
   }).join('');
- if(rows.length<=1)html+='<p class="sub2" style="margin:10px 0 0">'+
-  t('Hiện bảng mới hiện điểm của em. Khi máy chủ trả dữ liệu xếp hạng toàn lớp và các bạn vào phòng, thứ hạng của cả lớp sẽ hiện tại đây sau mỗi câu.','Only your score is shown for now. When the server returns class-wide ranking data and classmates join the room, everyone’s rank will appear here after each question.')+'</p>';
+ if(g.serverOk===false)html+='<p class="sub2" style="margin:10px 0 0">'+
+  t('Máy chủ chưa mở đồng bộ phòng game nên bảng này mới tính điểm trên máy này. Khi máy chủ có điểm nối phòng Kahoot, điểm của cả lớp (tối đa 50 bạn) sẽ tự đổi tại đây sau mỗi câu.',
+    'The server has not enabled room sync yet, so this board only counts this device. Once the Kahoot room endpoint is live, the whole class (up to 50 players) will update here after every question.')+'</p>';
+ else if(rows.length<=1&&!isTeacher)html+='<p class="sub2" style="margin:10px 0 0">'+
+  t('Chưa thấy bạn nào khác trong phòng. Khi các bạn lớp Tiếng Trung Duy Tân vào phòng, thứ hạng của cả lớp sẽ hiện tại đây sau mỗi câu.',
+    'No classmates in the room yet. When DTU classmates join, everyone’s rank will appear here after each question.')+'</p>';
  return html+'</div>';
+}
+function dtuGameServerNoteHTML(){
+ var g=DTU_GAME;
+ if(g.serverOk!==false)return '';
+ return '<p class="sub2"><b style="color:#FFD98A">'+
+  t('Máy chủ chưa mở đồng bộ phòng game','Room sync is not enabled on the server yet')+'</b><br>'+
+  t('Hiện mỗi máy chơi luyện tập riêng, điểm chưa hiện chung cho cả lớp. Cần bổ sung điểm nối phòng Kahoot trên máy chủ Cloudflare thì cô bấm Bắt đầu là cả lớp (tối đa 50 bạn, 40 bạn thoải mái) chơi cùng lúc và thấy điểm nhau đổi sau mỗi câu.',
+    'Each device currently practises on its own. Add the Kahoot room endpoint on the Cloudflare server and the whole class (up to 50 players) will play together with live scores.')+'</p>';
+}
+function dtuGameGateHTML(){
+ var cat=myClassCat();
+ if(!S.session){
+  return '<div class="kahoot-gate">'+
+   t('Game này chỉ dành cho tài khoản đăng ký lớp Tiếng Trung Duy Tân. Em đăng nhập tài khoản lớp Duy Tân rồi nhập mã PIN của cô để chơi nhé.',
+     'This game is only for DTU Chinese class accounts. Log in with your DTU account, then enter the teacher PIN.')+
+   '<div class="kahoot-foot"><button type="button" class="btn green" onclick="go(\'account\')">'+
+   t('Đăng nhập','Log in')+'</button></div></div>';
+ }
+ return '<div class="kahoot-gate">'+
+  t('Game này chỉ dành cho tài khoản đăng ký lớp Tiếng Trung Duy Tân. Tài khoản của em đang đăng ký lớp ',
+    'This game is only for DTU Chinese class accounts. Your account is registered for ')+
+  '<b>'+esc(regCatLabel(cat)||S.session.className||'')+'</b>'+
+  t(' nên chưa vào chơi được. Em về mục học của lớp mình nhé!',
+    ', so you cannot join this game. Head back to your own class!')+
+  '<div class="kahoot-foot"><button type="button" class="btn green" onclick="goToMyClass()">'+
+  t('Vào học lớp ','Open my class ')+esc(regCatLabel(cat)||'')+'</button></div></div>';
 }
 function dtuGameHTML(){
  var g=DTU_GAME;if(!g)return '';
  var shapes=['▲','◆','●','■'];
  var head='<div class="kahoot"><div class="kahoot-in" id="dtuGameIn">';
- var isTeacher=!!(S.session&&S.session.role==='teacher');
+ var isTeacher=dtuGameIsTeacher();
  if(g.phase==='lobby'){
-  var people=(WORLD.people||[]).slice();
   var avatars=STUDENT_AVATARS;
+  var joinedPlayers=g.players||[];
   var lobby=head+'<h3>🎮 '+t('Game ôn tập','Review game')+' · Kahoot</h3>'+
-   '<p class="sub2">'+g.qs.length+' '+t('câu trắc nghiệm nhanh · 15 giây mỗi câu · đúng càng nhanh điểm càng cao (tối đa 1000) · xếp hạng học viên sau mỗi câu.','quick questions · 15 seconds each · faster correct answers earn more (max 1000) · student ranking after every question.')+'</p>'+
+   '<p class="sub2">'+g.qs.length+' '+t('câu trắc nghiệm nhanh · 15 giây mỗi câu · đúng càng nhanh điểm càng cao (tối đa 1000) · chỉ tài khoản lớp Tiếng Trung Duy Tân mới vào chơi · phòng tối đa 50 bạn cùng lúc · bảng xếp hạng đổi sau mỗi câu.','quick questions · 15 seconds each · faster correct answers earn more (max 1000) · DTU Chinese class accounts only · up to 50 players at once · leaderboard updates after every question.')+'</p>'+
    (g.pin
     ?'<p class="sub2"><b style="color:#8FE388">'+t('Phòng PIN ','Room PIN ')+esc(g.pin)+'</b> · '+
-     t('dùng cho tất cả các đoạn, học viên ở lại phòng, điểm và xếp hạng giữ nguyên. Phòng chứa khoảng 50 người chơi.',
-       'one room for every segment, students stay in, scores and ranking are kept. The room holds about 50 players.')+'</p>'+
-     (isTeacher?dtuGameSegChips():'')
-    :'<div class="kahoot-foot" style="margin:6px 0 14px"><button type="button" class="btn green" style="font-size:19px;padding:15px 38px;border-radius:999px" onclick="dtuGameCreateRoom()">🎮 '+
+     t('dùng cho tất cả các đoạn, học viên ở lại phòng, điểm và xếp hạng giữ nguyên.',
+       'one room for every segment, students stay in, scores and ranking are kept.')+'</p>'+
+     dtuGameSegChips()
+    :(isTeacher?'<div class="kahoot-foot" style="margin:6px 0 14px"><button type="button" class="btn green" style="font-size:19px;padding:15px 38px;border-radius:999px" onclick="dtuGameCreateRoom()">🎮 '+
      t('Giáo viên: Tạo phòng','Teacher: Create room')+'</button></div>'+
-     '<p class="sub2">'+t('Tạo phòng một lần, một PIN dùng cho tất cả các đoạn. Phòng chứa khoảng 50 người chơi.',
-       'Create the room once; one PIN for every segment. The room holds about 50 players.')+'</p>');
+     '<p class="sub2">'+t('Tạo phòng một lần, một PIN dùng cho tất cả các đoạn. Cô bấm Bắt đầu thì các bạn lớp Tiếng Trung Duy Tân trong phòng chơi cùng lúc, tối đa 50 bạn.',
+       'Create the room once; one PIN for every segment. Press Start and DTU students in the room play together, up to 50 players.')+'</p>':''));
   if(isTeacher){
+   var people=joinedPlayers.length?joinedPlayers.map(function(p){return {name:p.nickname}})
+    :(WORLD.people||[]).slice();
    lobby+='<div class="kahoot-pin"><div class="lbl">'+t('MÃ PIN VÀO LỚP','GAME PIN')+'</div>'+
     '<div class="pin">'+(g.pin||'------')+'</div>'+
-    '<div style="font-weight:800;color:#7A6AA8">'+t('Học viên nhập mã PIN này + biệt danh để vào phòng','Students enter this PIN + a nickname to join')+'</div></div>'+
-    '<p class="sub2" style="margin-bottom:4px"><b>'+t('Học viên đang online','Students online')+' ('+people.length+')</b></p>'+
-    '<div class="kahoot-players">'+(people.length?people.slice(0,50).map(function(p){
+    '<div style="font-weight:800;color:#7A6AA8">'+t('Học viên lớp Tiếng Trung Duy Tân nhập mã PIN này + biệt danh để vào phòng','DTU students enter this PIN + a nickname to join')+'</div></div>'+
+    '<p class="sub2" style="margin-bottom:4px"><b>'+
+    (joinedPlayers.length?t('Đã vào phòng','In the room'):t('Học viên đang online','Students online'))+
+    ' ('+people.length+'/'+g.capacity+')</b></p>'+
+    '<div class="kahoot-players">'+(people.length?people.slice(0,g.capacity).map(function(p){
       return '<span>● '+esc(p.name)+'</span>'}).join('')
-     :'<span>'+t('Chưa thấy học viên online từ máy chủ','No online students from the server yet')+'</span>')+'</div>'+
+     :'<span>'+t('Chưa có bạn nào vào phòng','No students in the room yet')+'</span>')+'</div>'+
+    dtuGameServerNoteHTML()+
     '<div class="kahoot-foot">'+
     '<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameStart()">'+t('Bắt đầu','Start')+'</button>'+
     '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng','Close')+'</button></div>';
+  }else if(!dtuGameIsDTUStudent()){
+   lobby+=dtuGameGateHTML()+
+    '<div class="kahoot-foot"><button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng','Close')+'</button></div>';
   }else{
-   lobby+='<p class="sub2" style="margin-bottom:2px"><b>'+t('Học viên: nhập mã PIN cô chiếu để tham gia','Students: enter the PIN your teacher shows to join')+'</b></p>'+
+   var roomFull=!g.joined&&joinedPlayers.length>=g.capacity;
+   lobby+='<p class="sub2" style="margin-bottom:2px"><b>'+t('Nhập mã PIN cô chiếu để vào phòng','Enter the PIN your teacher shows to join the room')+'</b></p>'+
    '<div class="kahoot-join">'+
     '<input class="pin-in" id="dtuPinIn" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="'+t('Mã PIN vào lớp','Game PIN')+'" value="'+esc(g.pin||'')+'">'+
     '<input class="nick-in" id="dtuNickIn" maxlength="24" placeholder="'+t('Biệt danh của em','Your nickname')+'" aria-label="'+t('Biệt danh','Nickname')+'" value="'+esc(g.nick||(S.session?S.session.name:''))+'"></div>'+
@@ -4310,123 +4563,229 @@ function dtuGameHTML(){
     '<div class="kahoot-avatars">'+avatars.map(function(a){
      return '<button type="button" class="'+(g.avatar===a.id?'on':'')+'" onclick="DTU_GAME.avatar=\''+a.id+'\';storeAvatarId(\''+a.id+'\');dtuGameRefresh()" aria-label="Avatar '+esc(a.label)+'" aria-pressed="'+(g.avatar===a.id)+'"><img src="'+a.src+'" alt=""><span class="ava-lbl">'+esc(a.label)+'</span></button>';
     }).join('')+'</div>'+
+    (roomFull?'<p class="sub2"><b style="color:#FFB3A7">'+t('Phòng đã đủ ','The room is full at ')+g.capacity+t(' bạn rồi. Em báo cô nhé!',' players. Please tell your teacher!')+'</b></p>':'')+
     (g.joined?'<p class="sub2"><b style="color:#8FE388">'+t('Đã vào phòng ','Joined room ')+esc(g.pin)+' · '+esc(g.nick)+'</b><br>'+
-      t('Chờ cô bắt đầu, hoặc bấm Bắt đầu để chơi ngay.','Wait for the teacher to start, or press Start to play now.')+'</p>':'')+
+      (g.serverOk===false
+       ?t('Máy chủ chưa mở đồng bộ phòng nên em chơi luyện tập trên máy này trước nhé.','Room sync is not on yet, so practise on this device for now.')
+       :t('Chờ cô bấm Bắt đầu — câu hỏi sẽ tự hiện, điểm của em và các bạn đổi trên bảng xếp hạng sau mỗi câu.','Wait for your teacher to press Start — questions will appear automatically and scores will update after every question.'))+'</p>':'')+
+    dtuGameServerNoteHTML()+
     '<div class="kahoot-foot">'+
-    (g.joined?'<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameStart()">'+t('Bắt đầu chơi','Start playing')+'</button>'
-             :'<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameJoin()">'+t('Vào lớp','Join game')+'</button>')+
-    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Để sau','Later')+'</button></div>'+
-    (S.session?'':'<p class="sub2">'+t('Đăng nhập tài khoản học viên để điểm lên bảng xếp hạng của lớp nhé.','Log in with your student account so your score joins the class leaderboard.')+'</p>');
+    (g.joined
+      ?(g.serverOk===false?'<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameStart()">'+t('Chơi luyện tập trên máy này','Practise on this device')+'</button>':'')
+      :'<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameJoin()"'+(roomFull?' disabled':'')+'>'+t('Vào phòng','Join room')+'</button>')+
+    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Để sau','Later')+'</button></div>';
   }
   return lobby+'</div></div>';
  }
  var top='<div class="kahoot-top"><span class="chip">'+t('Câu ','Question ')+Math.min(g.qi+1,g.qs.length)+'/'+g.qs.length+'</span>'+
   '<div class="prog"><i style="width:'+Math.round((g.phase==='done'?g.qs.length:g.qi+(g.phase==='board'?1:0))/g.qs.length*100)+'%"></i></div>'+
-  '<span class="chip">⭐ '+g.score+'</span>'+
+  (isTeacher?'<span class="chip" id="dtuAnsweredChip">'+esc(dtuGameAnsweredText())+'</span>'
+            :'<span class="chip">⭐ '+g.score+'</span>')+
   (g.streak>1?'<span class="chip">🔥 '+g.streak+'</span>':'')+'</div>';
  if(g.phase==='done'){
   var rows=dtuGameRows();
   var order=[1,0,2].filter(function(i){return rows[i]});
-  var podium='<div class="kahoot-podium">'+order.map(function(i){
+  var podium=rows.length?'<div class="kahoot-podium">'+order.map(function(i){
    var r=rows[i];
    var ava=r.me?avatarSrc(g.avatar):'assets/img/4f02dcc754a88e54.webp';
    return '<div class="col p'+(i+1)+'"><img class="ava" src="'+ava+'" alt="">'+
     '<div class="nm">'+esc(r.name)+(r.me?' ('+t('Bạn','You')+')':'')+'</div>'+
     '<div class="pt">'+r.total+' '+t('điểm','pts')+'</div>'+
     '<div class="block">'+(i+1)+'</div></div>';
-  }).join('')+'</div>';
-  var review=g.wrongs.length?'<div class="kahoot-review"><h4>'+t('Từ sai cần ôn lại','Words to review')+'</h4>'+
+  }).join('')+'</div>':'';
+  var review=isTeacher?'':(g.wrongs.length?'<div class="kahoot-review"><h4>'+t('Từ sai cần ôn lại','Words to review')+'</h4>'+
    g.wrongs.map(function(w){return '<div>• '+esc(w)+'</div>'}).join('')+'</div>'
-   :'<div class="kahoot-review"><h4>'+t('Không sai câu nào — giỏi lắm!','No mistakes — excellent!')+'</h4></div>';
+   :'<div class="kahoot-review"><h4>'+t('Không sai câu nào — giỏi lắm!','No mistakes — excellent!')+'</h4></div>');
   return head+top+'<h3>🏆 '+t('Kết quả','Result')+'</h3>'+
-   '<p class="sub2">'+t('Điểm đoạn này: ','This segment: ')+'<b style="color:#FFD98A;font-size:22px">'+(g.segScore||0)+'</b> · '+
-   t('tổng điểm cả phòng: ','room total: ')+'<b style="color:#FFD98A;font-size:22px">'+g.score+'</b> · '+
-   t('đúng ','correct ')+(g.segCorrect||0)+'/'+g.qs.length+' · +'+g.xpGain+' XP</p>'+
+   (isTeacher
+    ?'<p class="sub2">'+t('Bảng xếp hạng cuối đoạn của cả lớp — cô chuyển đoạn bên dưới, học viên ở lại phòng, điểm giữ nguyên.','Final segment leaderboard — switch segment below; students stay in the room and scores are kept.')+'</p>'
+    :'<p class="sub2">'+t('Điểm đoạn này: ','This segment: ')+'<b style="color:#FFD98A;font-size:22px">'+(g.segScore||0)+'</b> · '+
+     t('tổng điểm cả phòng: ','room total: ')+'<b style="color:#FFD98A;font-size:22px">'+g.score+'</b> · '+
+     t('đúng ','correct ')+(g.segCorrect||0)+'/'+g.qs.length+' · +'+(g.xpGain||0)+' XP</p>')+
    podium+dtuGameBoardHTML()+review+
-   (g.pin?'<p class="sub2">'+t('Học viên ở lại phòng PIN ','Students stay in room PIN ')+esc(g.pin)+
+   (g.pin?'<p class="sub2">'+t('Phòng PIN ','Room PIN ')+esc(g.pin)+
      t(' — giáo viên chuyển đoạn, điểm và xếp hạng giữ nguyên.',' — the teacher switches segment, scores and ranking are kept.')+'</p>'+
      dtuGameSegChips():'')+
-   '<div class="kahoot-foot"><button type="button" class="btn green" onclick="dtuGameSwitchSeg('+g.segIdx+')">'+t('Chơi lại đoạn này','Replay this segment')+'</button>'+
+   '<div class="kahoot-foot">'+
+   ((isTeacher||g.serverOk===false)?'<button type="button" class="btn green" onclick="dtuGameSwitchSeg('+g.segIdx+')">'+t('Chơi lại đoạn này','Replay this segment')+'</button>':'')+
    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng game','Close game')+'</button></div></div></div>';
  }
  var q=g.qs[g.qi];
  var body=head+top+'<div class="kahoot-q zh">'+esc(q.prompt)+'<small>'+esc(q.sub)+'</small></div>';
  if(g.phase==='ask'){
-  body+='<div class="kahoot-answers">'+q.opts.map(function(o,i){
-    return '<button type="button" class="kahoot-ans a'+i+'" onclick="dtuGamePick('+i+')" '+(g.paused?'disabled':'')+'><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+'</span></button>';
-   }).join('')+'</div>'+
-   '<div class="kahoot-timerwrap"><span class="secs" id="dtuTimerSecs">'+Math.ceil(g.left)+'</span>'+
-   '<div class="kahoot-timer"><i id="dtuTimerBar" style="width:'+(g.left/15*100)+'%"></i></div></div>'+
-   (isTeacher?'<div class="kahoot-foot"><button type="button" class="btn ghost" onclick="dtuGamePause()">'+
-    (g.paused?t('Tiếp tục','Resume'):t('Tạm dừng','Pause'))+'</button>'+
-    '<button type="button" class="btn ghost" onclick="dtuGamePick(-1)">'+t('Sang câu / xem đáp án','Skip / reveal answer')+'</button></div>':'');
+  if(isTeacher){
+   /* Màn hình cô: câu hỏi + đáp án đúng để giảng, số bạn đã trả lời
+      và bảng xếp hạng trực tiếp đổi ngay khi các bạn gửi đáp án. */
+   body+='<div class="kahoot-answers">'+q.opts.map(function(o,i){
+     return '<button type="button" disabled class="kahoot-ans a'+i+(o.ok?' right':'')+'"><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+(o.ok?' ✓':'')+'</span></button>';
+    }).join('')+'</div>'+
+    '<div class="kahoot-timerwrap"><span class="secs" id="dtuTimerSecs">'+Math.ceil(g.left)+'</span>'+
+    '<div class="kahoot-timer"><i id="dtuTimerBar" style="width:'+(g.left/15*100)+'%"></i></div></div>'+
+    dtuGameBoardHTML()+
+    '<div class="kahoot-foot">'+
+    '<button type="button" class="btn ghost" onclick="dtuGamePause()">'+
+     (g.paused?t('Tiếp tục','Resume'):t('Tạm dừng','Pause'))+'</button>'+
+    '<button type="button" class="btn green" onclick="dtuGameReveal()">'+t('Hiện đáp án + bảng điểm','Reveal answer + scores')+'</button></div>';
+  }else{
+   body+='<div class="kahoot-answers">'+q.opts.map(function(o,i){
+     return '<button type="button" class="kahoot-ans a'+i+'" onclick="dtuGamePick('+i+')" '+(g.paused?'disabled':'')+'><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+'</span></button>';
+    }).join('')+'</div>'+
+    '<div class="kahoot-timerwrap"><span class="secs" id="dtuTimerSecs">'+Math.ceil(g.left)+'</span>'+
+    '<div class="kahoot-timer"><i id="dtuTimerBar" style="width:'+(g.left/15*100)+'%"></i></div></div>'+
+    (g.players&&g.players.length?'<p class="sub2" id="dtuAnsweredChip">'+esc(dtuGameAnsweredText())+'</p>':'');
+  }
  }else{
   var ok=g.picked>=0&&q.opts[g.picked].ok;
   var right=q.opts.filter(function(o){return o.ok})[0];
-  body+='<div class="kahoot-banner '+(ok?'ok':'bad')+'"><b>'+
-   (g.picked<0?t('Hết giờ rồi!','Time up!'):ok?t('Đúng rồi! +','Correct! +')+g.earned+' '+t('điểm','pts'):t('Chưa đúng rồi!','Not quite!'))+
-   '</b><br>'+t('Đáp án đúng: ','Correct answer: ')+esc(right?right.text:'')+
-   '<br><span>'+esc(q.explain)+'</span></div>'+
+  body+=(isTeacher
+    ?'<div class="kahoot-banner ok"><b>'+t('Đáp án đúng: ','Correct answer: ')+esc(right?right.text:'')+'</b>'+
+     '<br><span>'+esc(q.explain)+'</span></div>'
+    :'<div class="kahoot-banner '+(ok?'ok':'bad')+'"><b>'+
+     (g.picked<0?t('Hết giờ rồi!','Time up!'):ok?t('Đúng rồi! +','Correct! +')+g.earned+' '+t('điểm','pts'):t('Chưa đúng rồi!','Not quite!'))+
+     '</b><br>'+t('Đáp án đúng: ','Correct answer: ')+esc(right?right.text:'')+
+     '<br><span>'+esc(q.explain)+'</span></div>')+
    '<div class="kahoot-answers">'+q.opts.map(function(o,i){
     return '<button type="button" disabled class="kahoot-ans a'+i+(o.ok?' right':(i===g.picked?' wrong':''))+'"><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+(o.ok?' ✓':'')+'</span></button>';
    }).join('')+'</div>'+
    dtuGameBoardHTML()+
-   '<div class="kahoot-foot"><button type="button" class="btn green" style="font-size:16px;padding:12px 28px" onclick="dtuGameNext()">'+
-   (g.qi>=g.qs.length-1?t('Xem podium','See podium'):t('Câu tiếp theo','Next question'))+' →</button></div>';
+   (isTeacher||g.serverOk===false||g.practice
+    ?'<div class="kahoot-foot"><button type="button" class="btn green" style="font-size:16px;padding:12px 28px" onclick="dtuGameNext()">'+
+     (g.qi>=g.qs.length-1?t('Xem podium','See podium'):t('Câu tiếp theo','Next question'))+' →</button></div>'
+    :'<p class="sub2">'+t('Chờ cô sang câu tiếp theo nhé — điểm của các bạn vẫn đang cập nhật trên bảng.','Wait for your teacher to move on — scores are still updating on the board.')+'</p>');
  }
  return body+'</div></div>';
 }
 function dtuGameCreateRoom(){
  var g=DTU_GAME;if(!g)return;
- if(!(S.session&&S.session.role==='teacher')){
+ if(!dtuGameIsTeacher()){
   toast(t('Cô đăng nhập tài khoản giáo viên rồi bấm Tạo phòng nhé.','Log in with the teacher account, then tap Create room.'));
   S.loginRole='teacher';S.authMode='login';go('account');return;
  }
  g.pin=String(Math.floor(100000+Math.random()*900000));
- g.host=true;
+ g.host=true;g.serverOk=null;g.players=[];g.stateSig='';
+ dtuGameRegenQs();
  if(typeof apiFetch==='function'&&apiToken()){
-  apiFetch('/api/kahoot-rooms',{method:'POST',body:{pin:g.pin,lesson:g.lesson.n,segment:g.segIdx+1,capacity:50,
-   title:'Đọc 4 · Bài '+g.lesson.n+' · Đoạn '+(g.segIdx+1)}}).catch(function(){});
+  apiFetch('/api/kahoot-rooms',{method:'POST',body:{pin:g.pin,lesson:g.lesson.n,segment:g.segIdx+1,
+   capacity:KAHOOT_CAPACITY,class:'dtu',level:'dtu',
+   title:'Đọc 4 · Bài '+g.lesson.n+' · Đoạn '+(g.segIdx+1)}})
+   .then(function(d){dtuGameApplyState(d);dtuGamePollStart()})
+   .catch(function(e){dtuGameServerError(e)});
   apiFetch('/api/notifications',{method:'POST',body:{title:'Game Kahoot Đọc 4 — mã PIN '+g.pin,
-   body:'Cô mở phòng game ôn tập Đọc 4 Bài '+g.lesson.n+' đoạn '+(g.segIdx+1)+'. Em vào bài, bấm game đoạn này và nhập mã PIN '+g.pin+' kèm biệt danh để chơi cùng lớp nhé!',
-   audience:'students'}}).catch(function(){});
+   body:'Cô mở phòng game ôn tập Đọc 4 Bài '+g.lesson.n+' đoạn '+(g.segIdx+1)+'. Các bạn lớp Tiếng Trung Duy Tân vào bài, bấm game đoạn này và nhập mã PIN '+g.pin+' kèm biệt danh để chơi cùng lớp nhé!',
+   audience:'students',class:'dtu',level:'dtu'}}).catch(function(){});
  }
  if(typeof loadWorld==='function')loadWorld(true);
  dtuGameRefresh();
 }
 function dtuGameJoin(){
  var g=DTU_GAME;if(!g)return;
+ if(!dtuGameIsDTUStudent()){
+  toast(t('Game này chỉ dành cho tài khoản lớp Tiếng Trung Duy Tân nhé.','This game is only for DTU Chinese class accounts.'));
+  dtuGameRefresh();return;
+ }
  var pinEl=document.getElementById('dtuPinIn'),nickEl=document.getElementById('dtuNickIn');
  var pin=pinEl?pinEl.value.replace(/\D/g,''):'';
  var nick=nickEl?nickEl.value.trim():'';
  if(pin.length!==6){toast(t('Em nhập mã PIN 6 số cô chiếu trên bảng nhé.','Enter the 6-digit PIN your teacher shows.'));return}
  if(!nick){toast(t('Em nhập biệt danh để hiện trên bảng xếp hạng nhé.','Enter a nickname for the leaderboard.'));return}
- g.pin=pin;g.nick=nick;g.joined=true;
+ if(g.players&&g.players.length&&!kahootCanJoin(g.players.length,g.capacity)){
+  toast(t('Phòng đã đủ '+g.capacity+' bạn rồi, em báo cô nhé!','The room is full — please tell your teacher!'));
+  return;
+ }
+ g.pin=pin;g.nick=nick;g.joined=true;g.practice=false;
+ dtuGameRegenQs();
  if(typeof apiFetch==='function'&&apiToken()){
-  apiFetch('/api/kahoot-rooms/'+pin+'/join',{method:'POST',body:{nickname:nick,avatar:g.avatar,capacity:50}}).catch(function(){});
+  apiFetch('/api/kahoot-rooms/'+pin+'/join',{method:'POST',
+   body:{nickname:nick,avatar:g.avatar,capacity:KAHOOT_CAPACITY,class:'dtu',level:'dtu'}})
+   .then(function(d){
+    dtuGameApplyState(d);dtuGamePollStart();
+    toast(t('Đã vào phòng! Chờ cô bấm Bắt đầu nhé.','Joined! Wait for your teacher to press Start.'));
+   })
+   .catch(function(e){
+    if(e&&e.status===403){
+     g.joined=false;
+     toast(t('Tài khoản của em không thuộc lớp Tiếng Trung Duy Tân nên chưa vào chơi được.','Your account is not in the DTU Chinese class, so you cannot join.'));
+     dtuGameRefresh();return;
+    }
+    if(e&&e.status===409){
+     g.joined=false;
+     toast(t('Phòng đã đủ '+g.capacity+' bạn rồi, em báo cô nhé!','The room is full — please tell your teacher!'));
+     dtuGameRefresh();return;
+    }
+    if(e&&e.status===404){dtuGameServerError(e);return}
+    dtuGamePollStart();
+    toast(t('Mạng đang chập chờn, web sẽ tự thử lại vào phòng nhé.','Connection hiccup — the page will keep trying to join the room.'));
+   });
  }
  dtuGameRefresh();
 }
 function dtuGameRefresh(){
  var el=document.getElementById('dtuGamePanel');
- if(el)el.innerHTML=dtuGameHTML();
+ if(!el)return;
+ /* Giữ lại PIN/biệt danh đang gõ khi bảng tự cập nhật. */
+ var pinEl=document.getElementById('dtuPinIn'),nickEl=document.getElementById('dtuNickIn');
+ var pinVal=pinEl?pinEl.value:null,nickVal=nickEl?nickEl.value:null;
+ el.innerHTML=dtuGameHTML();
+ if(pinVal!=null){var p2=document.getElementById('dtuPinIn');if(p2)p2.value=pinVal}
+ if(nickVal!=null){var n2=document.getElementById('dtuNickIn');if(n2)n2.value=nickVal}
 }
 function dtuGameStart(){
  var g=DTU_GAME;if(!g)return;
- g.phase='ask';g.qi=0;g.segScore=0;g.segCorrect=0;g.streak=0;g.paused=false;
- dtuGameRefresh();dtuGameTimer();
+ if(dtuGameIsTeacher()){
+  if(!g.pin){
+   toast(t('Cô bấm Tạo phòng trước để lấy mã PIN cho lớp vào nhé.','Create the room first to get a PIN for the class.'));
+   return;
+  }
+  g.practice=false;
+  if(typeof apiFetch==='function'&&apiToken()&&g.serverOk!==false){
+   apiFetch('/api/kahoot-rooms/'+g.pin+'/start',{method:'POST',
+    body:{segment:g.segIdx+1,capacity:KAHOOT_CAPACITY}})
+    .then(function(d){dtuGameApplyState(d)})
+    .catch(function(e){dtuGameServerError(e)});
+   dtuGamePollStart();
+  }
+  dtuGameEnterAsk(0,Date.now());
+  return;
+ }
+ if(!dtuGameIsDTUStudent()){
+  toast(t('Game này chỉ dành cho tài khoản lớp Tiếng Trung Duy Tân nhé.','This game is only for DTU Chinese class accounts.'));
+  return;
+ }
+ if(g.serverOk!==false){
+  toast(t('Em chờ cô bấm Bắt đầu nhé — câu hỏi sẽ tự hiện trên máy em.','Wait for your teacher to press Start — questions will appear automatically.'));
+  return;
+ }
+ /* Máy chủ chưa đồng bộ: chơi luyện tập riêng trên máy này. */
+ g.practice=true;
+ dtuGameEnterAsk(0,Date.now());
 }
-function dtuGameTimer(){
+function dtuGameReveal(){
+ var g=DTU_GAME;if(!g||g.phase!=='ask')return;
+ if(g.timer)clearInterval(g.timer);
+ g.phase='board';g.picked=-1;g.earned=0;
+ if(dtuGameIsTeacher()&&typeof apiFetch==='function'&&apiToken()&&g.pin&&g.serverOk!==false){
+  apiFetch('/api/kahoot-rooms/'+g.pin+'/reveal',{method:'POST',body:{qi:g.qi}})
+   .then(function(d){dtuGameApplyState(d)})
+   .catch(function(e){dtuGameServerError(e)});
+ }
+ dtuGameRefresh();
+}
+function dtuGameTimer(keepStart){
  var g=DTU_GAME;if(!g)return;
  if(g.timer)clearInterval(g.timer);
- g.left=15;g.startedAt=Date.now();
+ if(!keepStart||!g.startedAt)g.startedAt=Date.now();
+ g.left=Math.max(0,15-(Date.now()-g.startedAt)/1000);
  g.timer=setInterval(function(){
   if(!DTU_GAME||DTU_GAME.phase!=='ask'||DTU_GAME.paused)return;
   g.left=Math.max(0,15-(Date.now()-g.startedAt)/1000);
   var bar=document.getElementById('dtuTimerBar'),secs=document.getElementById('dtuTimerSecs');
   if(bar)bar.style.width=(g.left/15*100)+'%';
   if(secs)secs.textContent=Math.ceil(g.left);
-  if(g.left<=0){clearInterval(g.timer);dtuGamePick(-1)}
+  if(g.left<=0){
+   clearInterval(g.timer);
+   if(dtuGameIsTeacher())dtuGameReveal();
+   else dtuGamePick(-1);
+  }
  },100);
 }
 function dtuGamePause(){
@@ -4441,9 +4800,13 @@ function dtuGamePause(){
 }
 function dtuGamePick(i){
  var g=DTU_GAME;if(!g||g.phase!=='ask'||g.paused)return;
+ if(dtuGameIsTeacher()){dtuGameReveal();return}
+ if(!dtuGameIsDTUStudent()){
+  toast(t('Game này chỉ dành cho tài khoản lớp Tiếng Trung Duy Tân nhé.','This game is only for DTU Chinese class accounts.'));
+  return;
+ }
  if(g.timer)clearInterval(g.timer);
- var rowsBefore=dtuGameRows();
- g.prevRank=rowsBefore.findIndex(function(r){return r.me})+1;
+ g.left=Math.max(0,15-(Date.now()-g.startedAt)/1000);
  var q=g.qs[g.qi];g.picked=i;
  var ok=i>=0&&q.opts[i].ok;
  if(ok){
@@ -4455,25 +4818,34 @@ function dtuGamePick(i){
   if(g.wrongs.indexOf(q.explain)<0)g.wrongs.push(q.explain);
  }
  g.phase='board';
- if(typeof apiFetch==='function'&&apiToken()&&g.pin){
+ if(typeof apiFetch==='function'&&apiToken()&&g.pin&&g.serverOk!==false){
   apiFetch('/api/kahoot-rooms/'+g.pin+'/answer',{method:'POST',
-   body:{nickname:g.nick||(S.session?S.session.name:''),question:g.qi+1,correct:ok,score:g.score}}).catch(function(){});
+   body:{nickname:g.nick||(S.session?S.session.name:''),avatar:g.avatar,
+    segment:g.segIdx+1,question:g.qi+1,qi:g.qi,correct:ok,
+    earned:g.earned,score:g.score}})
+   .then(function(d){dtuGameApplyState(d)})
+   .catch(function(e){dtuGameServerError(e)});
  }
  dtuGameRefresh();
- if(typeof loadLeaderboard==='function')loadLeaderboard();
 }
 function dtuGameNext(){
  var g=DTU_GAME;if(!g)return;
- if(g.qi>=g.qs.length-1){
+ var last=g.qi>=g.qs.length-1;
+ if(dtuGameIsTeacher()&&typeof apiFetch==='function'&&apiToken()&&g.pin&&g.serverOk!==false){
+  apiFetch('/api/kahoot-rooms/'+g.pin+'/next',{method:'POST',
+   body:{qi:last?g.qi:g.qi+1,done:last}})
+   .then(function(d){dtuGameApplyState(d)})
+   .catch(function(e){dtuGameServerError(e)});
+ }
+ if(last){
   g.phase='done';
   g.xpGain=Math.max(5,Math.round((g.segScore||0)/50));
-  if(typeof addXP==='function')addXP(g.xpGain);
+  if(!dtuGameIsTeacher()&&!g.xpAwarded){g.xpAwarded=true;if(typeof addXP==='function')addXP(g.xpGain)}
   if(typeof worldSyncProgress==='function')worldSyncProgress();
   if(typeof loadLeaderboard==='function')loadLeaderboard();
   dtuGameRefresh();return;
  }
- g.qi++;g.phase='ask';g.picked=-1;g.paused=false;
- dtuGameRefresh();dtuGameTimer();
+ dtuGameEnterAsk(g.qi+1,Date.now());
 }
 function viewDTU(){
  if(levelLockedForStudent('dtu'))return '<div class="panel center"><div style="font-size:44px">🔒</div><h3>'+t('Tiếng Trung Duy Tân đang bị cô khóa đối với tài khoản của em','DTU Chinese is locked for your account')+'</h3><p class="sub">'+t('Liên hệ cô để được mở lại nhé.','Please contact your teacher to unlock it.')+'</p></div>';
@@ -8913,7 +9285,8 @@ function sessionFromUser(u){
  if(m){name=m[1];if(!className)className=m[2]}
  var approved=(u.approved===true||u.approved===1||u.is_approved===true||u.is_approved===1||u.status==='approved');
  return {role:u.role==='teacher'?'teacher':'student',name:name,username:u.username||'',
-  className:className,approved:approved,lockedLevels:studentLockedLevels(u),locked:studentAccountLocked(u),
+  className:className,classCat:regCatOfStudent(u)||regCatOfText(className),
+  approved:approved,lockedLevels:studentLockedLevels(u),locked:studentAccountLocked(u),
   userId:u.id||null,since:Date.now()};
 }
 function canAccessAll(){
@@ -8925,6 +9298,7 @@ function startHeartbeat(){
  var beat=function(){if(apiToken()){var pr=myVocabStats();apiFetch('/api/heartbeat',{method:'POST',body:{activity:currentActivity(),known_count:pr.known,star_count:pr.star,total:pr.total,xp:S.xp}}).then(function(d){
    var u=d&&(d.user||d.me);if(!u||!S.session)return;
    var fresh=sessionFromUser(u),wasApproved=S.session.approved,wasLocked=(S.session.lockedLevels||[]).join(',');
+   if(fresh.classCat&&fresh.classCat!==S.session.classCat){S.session.classCat=fresh.classCat;S.session.className=fresh.className;persistSession()}
    if(fresh.approved!==wasApproved||fresh.lockedLevels.join(',')!==wasLocked){
     S.session.approved=fresh.approved;S.session.lockedLevels=fresh.lockedLevels;S.session.locked=fresh.locked;persistSession();
     if(fresh.approved&&!wasApproved)toast(t('Cô đã mở khoá lớp '+(S.session.className||'')+' cho em rồi!','Your teacher has unlocked your class!'));
@@ -8957,27 +9331,33 @@ function doAuth(){
  if(username.length<3){toast(t('Tên đăng nhập cần ít nhất 3 ký tự','Username needs at least 3 characters'));$('loginUser').focus();return}
  if(pass.length<6){toast(t('Mật khẩu cần ít nhất 6 ký tự','Password needs at least 6 characters'));$('loginPass').focus();return}
  authBusy(true);
- var req;
+ var req,chosenClass='',chosenCat='';
  if(S.authMode==='register'&&S.loginRole!=='teacher'){
   var name=($('loginName').value||'').replace(/\s+/g,' ').trim();
   var className=($('loginClass').value||'').trim();
   if(name.length<2){authBusy(false);toast(t('Nhập họ tên hiển thị nhé','Please enter your display name'));$('loginName').focus();return}
   if(!regCatOfText(className)){authBusy(false);toast(t('Chọn lớp đăng ký trong danh sách nhé','Please choose your class from the list'));$('loginClass').focus();return}
+  chosenClass=className;chosenCat=regCatOfText(className);
   var display=name+' · Lớp '+className;
-  req=apiFetch('/api/auth/register',{method:'POST',body:{username:username,password:pass,role:'student',display_name:display,level:regCatOfText(className),class_name:className}});
+  req=apiFetch('/api/auth/register',{method:'POST',body:{username:username,password:pass,role:'student',display_name:display,level:chosenCat,class_name:className}});
  }else{
   req=apiFetch('/api/auth/login',{method:'POST',body:{username:username,password:pass}});
  }
  req.then(function(d){
   if(d.token){try{localStorage.setItem('nana-token-v1',d.token)}catch(e){}}
   S.session=sessionFromUser(d.user||{username:username,role:S.loginRole});
+  /* Máy chủ có thể không trả lại lớp vừa chọn: giữ đúng lớp em đã chọn
+     để vào thẳng mục học của lớp đó. */
+  if(chosenCat){S.session.classCat=chosenCat;if(!S.session.className)S.session.className=chosenClass}
   persistSession();startHeartbeat();
   MAIL.items=null;MAIL.openKey=null;startMailPoll();loadMailbox(true);
   S.tData=null;S.myLoaded=false;
   toast((S.authMode==='register'&&S.loginRole!=='teacher')
-   ?t('Đăng ký thành công lớp '+(S.session.className||'')+'! Chờ cô duyệt mở khoá lớp này nhé.','Registered! Wait for teacher approval to unlock your class.')
+   ?t('Đăng ký thành công lớp '+(S.session.className||chosenClass)+'! Chờ cô duyệt mở khoá lớp này nhé.','Registered! Wait for teacher approval to unlock your class.')
    :t('Xin chào ','Hello ')+S.session.name+'!');
-  render();
+  /* Học viên vào thẳng mục học của lớp đã đăng ký; giáo viên ở trang giáo viên. */
+  if(S.session.role==='student')goToMyClass();
+  else render();
  }).catch(function(e){
   authBusy(false);
   toast(e.message||t('Không kết nối được máy chủ, thử lại nhé','Could not reach the server, please retry'));
@@ -10949,8 +11329,8 @@ function viewAccount(){
   ' <button class="btn ghost" style="min-height:42px;padding:8px 14px" onclick="S.myLoaded=false;render()">'+t('Làm mới','Refresh')+'</button></h3>'+
   (S.myLoading?'<p class="sub">'+t('Đang tải bài nộp…','Loading submissions…')+'</p>':'')+
   (mine.length?mine.map(function(x){return submissionCard(x,false)}).join('')
-   :'<div class="empty"><p>'+t('Em chưa nộp bài nào. Vào một bài học → Dịch (hoặc HSK 3 → Đặt câu / Đọc hiểu), làm bài rồi bấm “Nộp bài cho cô” nhé.','No submissions yet. Open HSK 3 → Sentences or Reading, finish and submit.')+'</p>'+
-     '<button class="btn green" onclick="openLevel(\'hsk3\')">'+t('Vào bài tập HSK 3','Open HSK 3 homework')+'</button></div>')+'</div>';
+   :'<div class="empty"><p>'+t('Em chưa nộp bài nào. Vào mục học của lớp em, làm bài rồi bấm “Nộp bài cho cô” nhé.','No submissions yet. Open your class, finish a task and submit it.')+'</p>'+
+     '<button class="btn green" onclick="goToMyClass()">'+t('Vào học lớp ','Open my class ')+esc(regCatLabel(myClassCat())||ses.className||'')+'</button></div>')+'</div>';
 }
 function viewMe(){
  var rows=['hsk1','hsk2','hsk3','hsk4','biz'].map(function(lv){
