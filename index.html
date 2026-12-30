@@ -2349,6 +2349,101 @@ textarea.tr-input:focus{border-color:var(--yel);outline:none;box-shadow:0 0 0 4p
 #dtuPresent .p-sidetoggle{flex:none}
 @media (max-width:760px){#dtuPresent .p-sidetoggle{display:none}}
 
+/* --- Trang giáo viên v2 + chặn kéo quá đà tải lại trang --- */
+html,body{overscroll-behavior-y:none}
+.t-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.t-tabs button{min-height:58px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font-weight:900;font-size:17px;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.t-tabs button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.t-tabs b{opacity:.75}
+.t-badge{font-style:normal;background:#E4573D;color:#fff;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:850;white-space:nowrap}
+.t-tabs button.on .t-badge,.t-chip.on .t-badge,.g-les.on .t-badge{background:#fff;color:#C2412A}
+.t-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:0 2px 10px;font-weight:800}
+.t-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C9C2B8;margin-right:6px;vertical-align:middle}
+.t-dot.on{background:#2FA35B;box-shadow:0 0 0 3px rgba(47,163,91,.18)}
+.t-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+.t-chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:850;min-height:44px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.t-chip b{color:var(--mut);font-weight:850}
+.t-chip.on{background:#2B2420;color:#fff;border-color:#2B2420}.t-chip.on b{color:#fff;opacity:.7}
+.t-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.t-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.t-search{flex:1 1 220px;min-width:0;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px}
+.t-stu{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+.t-stu.is-wait{border-color:#F3D98B;background:#FFFCF2}
+.t-stu-name{font-weight:900;font-size:16.5px;overflow-wrap:anywhere}
+.t-stu-meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:5px;align-items:center;font-size:14px}
+.t-cls{background:#F3EEE8;border-radius:999px;padding:2px 10px;font-weight:800}
+.t-st{border-radius:999px;padding:2px 10px;font-weight:850}
+.t-st.ok{background:var(--greenBg);color:#245C3A}.t-st.wait{background:#FFF3D6;color:#8A6D1B}.t-st.lock{background:#FDE8E4;color:#8F2A1E}
+.t-stu-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.t-stu-act .btn{min-height:42px;padding:8px 14px}
+.t-stu-more{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:4px}
+#tBulk .btn{margin:0 0 6px}
+.g-lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.g-les{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-height:72px;min-width:0}
+.g-les b{font-size:15.5px}.g-les span{font-size:13px;color:var(--mut);font-weight:700}
+.g-les .g-les-t{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-les.has-p{border-color:#F3B8AE}
+.g-les.on{background:#2B2420;border-color:#2B2420;color:#fff}.g-les.on span,.g-les.on .g-les-t{color:#fff;opacity:.9}
+.g-row{background:#fff;border:1.5px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}
+.g-row.open{border-color:var(--coral)}
+.g-row-h{width:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;text-align:left;background:none;border:0;padding:13px 15px;min-height:56px;font:inherit;color:inherit;cursor:pointer}
+.g-row-who{font-weight:900;font-size:16px}
+.g-row-what{font-weight:750;color:var(--mut)}
+.g-row-time{font-size:13px;color:var(--mut);margin-left:auto}
+.g-caret{font-weight:900}
+.g-auto{background:#EAF2FF;color:#244D8F;border-radius:999px;padding:2px 10px;font-weight:850;font-size:13px}
+.g-row .sub-card{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+.g-ref{margin-top:6px;font-size:14.5px;color:#245C3A;font-weight:700}
+.g-ref.bad{color:#8F2A1E}
+@media(max-width:640px){.t-stu{grid-template-columns:1fr}.t-stu-act{justify-content:flex-start}.g-row-time{margin-left:0;width:100%}.t-tabs button{font-size:15.5px}}
+
+
+/* --- Bảng kiểu Excel cho trang giáo viên --- */
+.xl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;border:1.5px solid var(--line);border-radius:14px;background:#fff;max-height:75vh;overflow-y:auto}
+table.xl{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:14.5px}
+.xl th{position:sticky;top:0;z-index:2;background:#F6F1EA;text-align:left;font-weight:900;padding:0;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.xl th:not(:has(button)){padding:10px 10px}
+.xl-sort{background:none;border:0;font:inherit;font-weight:900;padding:10px 10px;width:100%;text-align:left;cursor:pointer;color:inherit}
+.xl-sort.on{color:var(--coralD,#C2412A)}
+.xl td{padding:8px 10px;border-bottom:1px solid #EFE8DF;vertical-align:middle;white-space:nowrap}
+.xl tbody tr:nth-child(even) td{background:#FFFCF7}
+.xl tr.is-wait td{background:#FFF8E4}
+.xl tr.is-open td{background:#FFEFE8}
+.xl tr.xl-click{cursor:pointer}
+.xl tr.xl-click:hover td{background:#FFF1E2}
+.xl .xl-n{width:38px;text-align:center;color:var(--mut);font-weight:800}
+.xl .xl-name{font-weight:850;white-space:normal;min-width:130px}
+.xl .xl-num{text-align:center}
+.xl .xl-seen{font-size:13px;color:var(--mut)}
+.xl .xl-act{text-align:right}
+.xl-btn{min-height:36px!important;padding:5px 12px!important;font-size:14px;margin-left:4px}
+.xl-link{background:none;border:0;font:inherit;font-weight:900;color:#244D8F;text-decoration:underline;cursor:pointer}
+.xl tr.xl-more td{white-space:normal;background:#fff;padding:6px 10px 12px}
+.xl tr.xl-more .sub-card{border:0;margin:0;padding:6px 2px}
+.xl-x{background:none;border:0;color:inherit;font-weight:900;margin-left:4px;cursor:pointer}
+.xl-grade{min-width:820px}
+
+/* --- Đọc 4: bài tập trắc nghiệm thường (thay Kahoot) --- */
+.dq-panel{margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.dq-head h3{margin:0 0 4px;font-size:21px}
+.dq-segs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.dq{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:#FFFCF7}
+.dq.ok{border-color:#9FD3B0;background:#F1FAF4}.dq.bad{border-color:#F3B8AE;background:#FFF5F2}
+.dq-p{margin:0 0 4px;font-size:17px;line-height:1.55}
+.dq-sub{color:var(--mut);font-weight:650;font-size:14px;margin-bottom:8px}
+.dq-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dq-opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;min-height:52px;font:inherit;font-size:16px;cursor:pointer;color:inherit}
+.dq-opt.on{border-color:var(--coral);background:#FFF0EA}
+.dq-opt.right{border-color:#2FA35B;background:#E6F6EC}
+.dq-opt.wrong{border-color:#D9472F;background:#FDE8E4}
+.dq-opt:disabled{cursor:default;opacity:1}
+.dq-l{flex:none;width:28px;height:28px;border-radius:50%;background:#F3EEE8;display:grid;place-items:center;font-weight:900;font-size:14px}
+.dq-opt.on .dq-l{background:var(--coral);color:#fff}
+.dq-exp{margin-top:8px;font-size:14.5px;color:#8F2A1E;font-weight:700}
+.dq-result{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.dq-score{font-size:19px;font-weight:850}
+.dq-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.dq-opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2393,7 +2488,6 @@ textarea.tr-input:focus{border-color:var(--yel);outline:none;box-shadow:0 0 0 4p
  <nav class="top-links" aria-label="Liên kết nhanh"><button type="button" id="topNotebookBtn" onclick="openLevel('notebook')">Sổ tay</button></nav>
  <div class="topsp"></div>
  <button type="button" class="mail-btn" id="worldBtn" onclick="openWorld()" aria-label="Thế giới mở" title="Thế giới mở"><span class="world-btn-label">Thế giới mở</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></button>
- <button type="button" class="mail-btn" id="rankBtn" onclick="openLeaderboard()" aria-label="Bảng xếp hạng học viên" title="Bảng xếp hạng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></button>
  <button type="button" class="mail-btn" id="mailBtn" onclick="openMailbox()" aria-label="Hộp thư thông báo" title="Hộp thư thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5 12 13l8.5-5.5"/></svg><span class="mail-badge" id="mailBadge" aria-hidden="true"></span></button>
  <button class="pill" id="loginBtn" onclick="go('account')">Đăng nhập</button>
  <button class="pill xp" id="xpPill" onclick="go('me')" aria-label="Tiến trình">⭐ 0 XP</button>
@@ -2630,6 +2724,11 @@ function parseSentComments(feedback){
  }catch(e){}
  return null;
 }
+function parseFeedbackNote(feedback){
+ feedback=String(feedback||'');
+ if(feedback.indexOf(SENT_COMMENT_PREFIX)!==0)return '';
+ try{var v=JSON.parse(feedback.slice(SENT_COMMENT_PREFIX.length));return v&&!Array.isArray(v)&&v.note?String(v.note):''}catch(e){return ''}
+}
 function sentCommentsReadable(per){
  return (per||[]).map(function(c,i){
   c=String(c||'').trim();
@@ -2650,9 +2749,9 @@ function cleanEncodedText(text){
  }
  if(end<0)return text;
  var per=null;
- try{var v=JSON.parse(rest.slice(0,end));per=Array.isArray(v)?v:(v&&v.per)}catch(e){}
+ var noteTxt='';try{var v=JSON.parse(rest.slice(0,end));per=Array.isArray(v)?v:(v&&v.per);noteTxt=(v&&!Array.isArray(v)&&v.note)?String(v.note):''}catch(e){}
  if(!Array.isArray(per))return text;
- return text.slice(0,idx)+sentCommentsReadable(per)+text.slice(idx+SENT_COMMENT_PREFIX.length+end);
+ return text.slice(0,idx)+(noteTxt?noteTxt+'\n':'')+sentCommentsReadable(per)+text.slice(idx+SENT_COMMENT_PREFIX.length+end);
 }
 function isLockedLesson(L){
  if(!L)return false;
@@ -2702,7 +2801,8 @@ function bnavGo(v){
  else S.view=v;
  window.scrollTo({top:0});render();
 }
-function render(){
+function render(){renderCore();try{navAfterRender()}catch(e){}}
+function renderCore(){
  if(typeof hideDict==='function')hideDict();
  document.body.classList.toggle('home-hero',S.view==='home'&&HALL.mode==='hero');
  document.body.classList.toggle('home-laptop',S.view==='home'&&HALL.mode==='laptop');
@@ -2723,7 +2823,7 @@ function render(){
  else if(S.view==='me')app.innerHTML=viewMe();
  else if(S.view==='account')app.innerHTML=viewAccount();
  else if(S.view==='mailbox')app.innerHTML=viewMailbox();
- else if(S.view==='leaderboard')app.innerHTML=viewLeaderboard();
+ else if(S.view==='leaderboard'){S.view='home';app.innerHTML=viewHome()}
  else if(S.view==='world')app.innerHTML=viewWorld();
  else if(S.view==='dtu')app.innerHTML=levelNav()+viewDTU();
  afterRender();
@@ -4011,7 +4111,7 @@ function dtuSideHTML(les,i,kind,info){
      var on=curSeg===si&&sub[3];
      return '<button type="button" class="p-sub'+(on?' on':'')+'" onclick="dtuPresGo('+sub[1]+')"'+(on?' aria-current="step"':'')+'><span class="n">'+(idx+1)+'</span><span>'+sub[0]+'</span>'+(sub[2]?'<small>'+sub[2]+'</small>':'')+'</button>';
     }).join('')+
-   '<button type="button" class="p-sub" onclick="dtuPresGame('+si+')"><span class="n">3</span><span>'+t('Game ôn tập','Review game')+'</span><small>1</small></button>'+
+   '<button type="button" class="p-sub" onclick="dtuPresGame('+si+')"><span class="n">3</span><span>'+t('Bài tập trắc nghiệm','Quiz')+'</span><small>1</small></button>'+
    '</div></div>';
  });
  if(parts.tail.length){
@@ -4265,33 +4365,14 @@ function dtuGameRegenQs(){
  g.qs=dtuGameQuestions(g.lesson,g.seg,dtuGameRng());
 }
 function dtuOpenGame(lessonN,segIdx){
- var les=DTU_DOC4.find(function(l){return l.n===lessonN});
- var seg=dtuSegments(les).segs[segIdx];
- /* Một phòng duy nhất: PIN, học viên, điểm và xếp hạng giữ nguyên khi chuyển đoạn */
- var old=(DTU_GAME&&DTU_GAME.lesson.n===lessonN&&DTU_GAME.pin)?DTU_GAME:null;
- if(old){if(old.timer)clearInterval(old.timer);dtuGamePollStop(old)}
- DTU_GAME={lesson:les,segIdx:segIdx,seg:seg,phase:'lobby',qs:[],
-  qi:0,score:old?old.score:0,segScore:0,streak:0,picked:-1,earned:0,timer:null,left:15,startedAt:0,
-  correct:old?old.correct:0,segCorrect:0,
-  pin:old?old.pin:'',nick:old?old.nick:(S.session?S.session.name:''),avatar:old?old.avatar:storedAvatarId(),
-  joined:old?old.joined:false,host:old?old.host:false,paused:false,
-  prevRank:old?old.prevRank:0,wrongs:old?old.wrongs:[],capacity:KAHOOT_CAPACITY,
-  players:old?old.players:[],serverOk:old?old.serverOk:null,pollTimer:null,
-  stateSig:'',rankAtQStart:old?old.rankAtQStart:{},practice:false};
- dtuGameRegenQs();
- if(typeof loadWorld==='function')loadWorld(true);
- if(typeof loadLeaderboard==='function')loadLeaderboard();
+ var les=DTU_DOC4.find(function(l){return l.n===lessonN});if(!les)return;
+ var segs=dtuSegments(les).segs;if(!segs[segIdx])segIdx=0;
+ if(DTU_GAME&&DTU_GAME.timer)clearInterval(DTU_GAME.timer);
+ DTU_GAME={lesson:les,segIdx:segIdx,seg:segs[segIdx],qs:dtuGameQuestions(les,segs[segIdx],null),ans:{},done:false,xpDone:false,quiz:true};
  render();
- if(DTU_GAME.pin)dtuGamePollStart();
- setTimeout(function(){
-  var el=document.getElementById('dtuGamePanel');
-  if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
- },60);
+ setTimeout(function(){var el=document.getElementById('dtuGamePanel');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);
 }
-function dtuCloseGame(){
- if(DTU_GAME){if(DTU_GAME.timer)clearInterval(DTU_GAME.timer);dtuGamePollStop(DTU_GAME)}
- DTU_GAME=null;render();
-}
+function dtuCloseGame(){DTU_GAME=null;render()}
 function dtuGameSwitchSeg(segIdx,fromServer){
  var g=DTU_GAME;if(!g)return;
  if(!fromServer&&!dtuGameIsTeacher()&&g.serverOk!==false&&g.joined){
@@ -4517,143 +4598,49 @@ function dtuGameGateHTML(){
 }
 function dtuGameHTML(){
  var g=DTU_GAME;if(!g)return '';
- var shapes=['▲','◆','●','■'];
- var head='<div class="kahoot"><div class="kahoot-in" id="dtuGameIn">';
- var isTeacher=dtuGameIsTeacher();
- if(g.phase==='lobby'){
-  var avatars=STUDENT_AVATARS;
-  var joinedPlayers=g.players||[];
-  var lobby=head+'<h3>🎮 '+t('Game ôn tập','Review game')+' · Kahoot</h3>'+
-   '<p class="sub2">'+g.qs.length+' '+t('câu trắc nghiệm nhanh · 15 giây mỗi câu · đúng càng nhanh điểm càng cao (tối đa 1000) · chỉ tài khoản lớp Tiếng Trung Duy Tân mới vào chơi · phòng tối đa 50 bạn cùng lúc · bảng xếp hạng đổi sau mỗi câu.','quick questions · 15 seconds each · faster correct answers earn more (max 1000) · DTU Chinese class accounts only · up to 50 players at once · leaderboard updates after every question.')+'</p>'+
-   (g.pin
-    ?'<p class="sub2"><b style="color:#8FE388">'+t('Phòng PIN ','Room PIN ')+esc(g.pin)+'</b> · '+
-     t('dùng cho tất cả các đoạn, học viên ở lại phòng, điểm và xếp hạng giữ nguyên.',
-       'one room for every segment, students stay in, scores and ranking are kept.')+'</p>'+
-     dtuGameSegChips()
-    :(isTeacher?'<div class="kahoot-foot" style="margin:6px 0 14px"><button type="button" class="btn green" style="font-size:19px;padding:15px 38px;border-radius:999px" onclick="dtuGameCreateRoom()">🎮 '+
-     t('Giáo viên: Tạo phòng','Teacher: Create room')+'</button></div>'+
-     '<p class="sub2">'+t('Tạo phòng một lần, một PIN dùng cho tất cả các đoạn. Cô bấm Bắt đầu thì các bạn lớp Tiếng Trung Duy Tân trong phòng chơi cùng lúc, tối đa 50 bạn.',
-       'Create the room once; one PIN for every segment. Press Start and DTU students in the room play together, up to 50 players.')+'</p>':''));
-  if(isTeacher){
-   var people=joinedPlayers.length?joinedPlayers.map(function(p){return {name:p.nickname}})
-    :(WORLD.people||[]).slice();
-   lobby+='<div class="kahoot-pin"><div class="lbl">'+t('MÃ PIN VÀO LỚP','GAME PIN')+'</div>'+
-    '<div class="pin">'+(g.pin||'------')+'</div>'+
-    '<div style="font-weight:800;color:#7A6AA8">'+t('Học viên lớp Tiếng Trung Duy Tân nhập mã PIN này + biệt danh để vào phòng','DTU students enter this PIN + a nickname to join')+'</div></div>'+
-    '<p class="sub2" style="margin-bottom:4px"><b>'+
-    (joinedPlayers.length?t('Đã vào phòng','In the room'):t('Học viên đang online','Students online'))+
-    ' ('+people.length+'/'+g.capacity+')</b></p>'+
-    '<div class="kahoot-players">'+(people.length?people.slice(0,g.capacity).map(function(p){
-      return '<span>● '+esc(p.name)+'</span>'}).join('')
-     :'<span>'+t('Chưa có bạn nào vào phòng','No students in the room yet')+'</span>')+'</div>'+
-    dtuGameServerNoteHTML()+
-    '<div class="kahoot-foot">'+
-    '<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameStart()">'+t('Bắt đầu','Start')+'</button>'+
-    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng','Close')+'</button></div>';
-  }else if(!dtuGameIsDTUStudent()){
-   lobby+=dtuGameGateHTML()+
-    '<div class="kahoot-foot"><button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng','Close')+'</button></div>';
-  }else{
-   var roomFull=!g.joined&&joinedPlayers.length>=g.capacity;
-   lobby+='<p class="sub2" style="margin-bottom:2px"><b>'+t('Nhập mã PIN cô chiếu để vào phòng','Enter the PIN your teacher shows to join the room')+'</b></p>'+
-   '<div class="kahoot-join">'+
-    '<input class="pin-in" id="dtuPinIn" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="'+t('Mã PIN vào lớp','Game PIN')+'" value="'+esc(g.pin||'')+'">'+
-    '<input class="nick-in" id="dtuNickIn" maxlength="24" placeholder="'+t('Biệt danh của em','Your nickname')+'" aria-label="'+t('Biệt danh','Nickname')+'" value="'+esc(g.nick||(S.session?S.session.name:''))+'"></div>'+
-    '<p class="sub2" style="margin-bottom:0">'+t('Chọn avatar của em','Choose your avatar')+'</p>'+
-    '<div class="kahoot-avatars">'+avatars.map(function(a){
-     return '<button type="button" class="'+(g.avatar===a.id?'on':'')+'" onclick="DTU_GAME.avatar=\''+a.id+'\';storeAvatarId(\''+a.id+'\');dtuGameRefresh()" aria-label="Avatar '+esc(a.label)+'" aria-pressed="'+(g.avatar===a.id)+'"><img src="'+a.src+'" alt=""><span class="ava-lbl">'+esc(a.label)+'</span></button>';
-    }).join('')+'</div>'+
-    (roomFull?'<p class="sub2"><b style="color:#FFB3A7">'+t('Phòng đã đủ ','The room is full at ')+g.capacity+t(' bạn rồi. Em báo cô nhé!',' players. Please tell your teacher!')+'</b></p>':'')+
-    (g.joined?'<p class="sub2"><b style="color:#8FE388">'+t('Đã vào phòng ','Joined room ')+esc(g.pin)+' · '+esc(g.nick)+'</b><br>'+
-      (g.serverOk===false
-       ?t('Máy chủ chưa mở đồng bộ phòng nên em chơi luyện tập trên máy này trước nhé.','Room sync is not on yet, so practise on this device for now.')
-       :t('Chờ cô bấm Bắt đầu — câu hỏi sẽ tự hiện, điểm của em và các bạn đổi trên bảng xếp hạng sau mỗi câu.','Wait for your teacher to press Start — questions will appear automatically and scores will update after every question.'))+'</p>':'')+
-    dtuGameServerNoteHTML()+
-    '<div class="kahoot-foot">'+
-    (g.joined
-      ?(g.serverOk===false?'<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameStart()">'+t('Chơi luyện tập trên máy này','Practise on this device')+'</button>':'')
-      :'<button type="button" class="btn green" style="font-size:17px;padding:13px 30px" onclick="dtuGameJoin()"'+(roomFull?' disabled':'')+'>'+t('Vào phòng','Join room')+'</button>')+
-    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Để sau','Later')+'</button></div>';
-  }
-  return lobby+'</div></div>';
- }
- var top='<div class="kahoot-top"><span class="chip">'+t('Câu ','Question ')+Math.min(g.qi+1,g.qs.length)+'/'+g.qs.length+'</span>'+
-  '<div class="prog"><i style="width:'+Math.round((g.phase==='done'?g.qs.length:g.qi+(g.phase==='board'?1:0))/g.qs.length*100)+'%"></i></div>'+
-  (isTeacher?'<span class="chip" id="dtuAnsweredChip">'+esc(dtuGameAnsweredText())+'</span>'
-            :'<span class="chip">⭐ '+g.score+'</span>')+
-  (g.streak>1?'<span class="chip">🔥 '+g.streak+'</span>':'')+'</div>';
- if(g.phase==='done'){
-  var rows=dtuGameRows();
-  var order=[1,0,2].filter(function(i){return rows[i]});
-  var podium=rows.length?'<div class="kahoot-podium">'+order.map(function(i){
-   var r=rows[i];
-   var ava=r.me?avatarSrc(g.avatar):'assets/img/4f02dcc754a88e54.webp';
-   return '<div class="col p'+(i+1)+'"><img class="ava" src="'+ava+'" alt="">'+
-    '<div class="nm">'+esc(r.name)+(r.me?' ('+t('Bạn','You')+')':'')+'</div>'+
-    '<div class="pt">'+r.total+' '+t('điểm','pts')+'</div>'+
-    '<div class="block">'+(i+1)+'</div></div>';
-  }).join('')+'</div>':'';
-  var review=isTeacher?'':(g.wrongs.length?'<div class="kahoot-review"><h4>'+t('Từ sai cần ôn lại','Words to review')+'</h4>'+
-   g.wrongs.map(function(w){return '<div>• '+esc(w)+'</div>'}).join('')+'</div>'
-   :'<div class="kahoot-review"><h4>'+t('Không sai câu nào — giỏi lắm!','No mistakes — excellent!')+'</h4></div>');
-  return head+top+'<h3>🏆 '+t('Kết quả','Result')+'</h3>'+
-   (isTeacher
-    ?'<p class="sub2">'+t('Bảng xếp hạng cuối đoạn của cả lớp — cô chuyển đoạn bên dưới, học viên ở lại phòng, điểm giữ nguyên.','Final segment leaderboard — switch segment below; students stay in the room and scores are kept.')+'</p>'
-    :'<p class="sub2">'+t('Điểm đoạn này: ','This segment: ')+'<b style="color:#FFD98A;font-size:22px">'+(g.segScore||0)+'</b> · '+
-     t('tổng điểm cả phòng: ','room total: ')+'<b style="color:#FFD98A;font-size:22px">'+g.score+'</b> · '+
-     t('đúng ','correct ')+(g.segCorrect||0)+'/'+g.qs.length+' · +'+(g.xpGain||0)+' XP</p>')+
-   podium+dtuGameBoardHTML()+review+
-   (g.pin?'<p class="sub2">'+t('Phòng PIN ','Room PIN ')+esc(g.pin)+
-     t(' — giáo viên chuyển đoạn, điểm và xếp hạng giữ nguyên.',' — the teacher switches segment, scores and ranking are kept.')+'</p>'+
-     dtuGameSegChips():'')+
-   '<div class="kahoot-foot">'+
-   ((isTeacher||g.serverOk===false)?'<button type="button" class="btn green" onclick="dtuGameSwitchSeg('+g.segIdx+')">'+t('Chơi lại đoạn này','Replay this segment')+'</button>':'')+
-   '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng game','Close game')+'</button></div></div></div>';
- }
- var q=g.qs[g.qi];
- var body=head+top+'<div class="kahoot-q zh">'+esc(q.prompt)+'<small>'+esc(q.sub)+'</small></div>';
- if(g.phase==='ask'){
-  if(isTeacher){
-   /* Màn hình cô: câu hỏi + đáp án đúng để giảng, số bạn đã trả lời
-      và bảng xếp hạng trực tiếp đổi ngay khi các bạn gửi đáp án. */
-   body+='<div class="kahoot-answers">'+q.opts.map(function(o,i){
-     return '<button type="button" disabled class="kahoot-ans a'+i+(o.ok?' right':'')+'"><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+(o.ok?' ✓':'')+'</span></button>';
-    }).join('')+'</div>'+
-    '<div class="kahoot-timerwrap"><span class="secs" id="dtuTimerSecs">'+Math.ceil(g.left)+'</span>'+
-    '<div class="kahoot-timer"><i id="dtuTimerBar" style="width:'+(g.left/15*100)+'%"></i></div></div>'+
-    dtuGameBoardHTML()+
-    '<div class="kahoot-foot">'+
-    '<button type="button" class="btn ghost" onclick="dtuGamePause()">'+
-     (g.paused?t('Tiếp tục','Resume'):t('Tạm dừng','Pause'))+'</button>'+
-    '<button type="button" class="btn green" onclick="dtuGameReveal()">'+t('Hiện đáp án + bảng điểm','Reveal answer + scores')+'</button></div>';
-  }else{
-   body+='<div class="kahoot-answers">'+q.opts.map(function(o,i){
-     return '<button type="button" class="kahoot-ans a'+i+'" onclick="dtuGamePick('+i+')" '+(g.paused?'disabled':'')+'><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+'</span></button>';
-    }).join('')+'</div>'+
-    '<div class="kahoot-timerwrap"><span class="secs" id="dtuTimerSecs">'+Math.ceil(g.left)+'</span>'+
-    '<div class="kahoot-timer"><i id="dtuTimerBar" style="width:'+(g.left/15*100)+'%"></i></div></div>'+
-    (g.players&&g.players.length?'<p class="sub2" id="dtuAnsweredChip">'+esc(dtuGameAnsweredText())+'</p>':'');
-  }
- }else{
-  var ok=g.picked>=0&&q.opts[g.picked].ok;
-  var right=q.opts.filter(function(o){return o.ok})[0];
-  body+=(isTeacher
-    ?'<div class="kahoot-banner ok"><b>'+t('Đáp án đúng: ','Correct answer: ')+esc(right?right.text:'')+'</b>'+
-     '<br><span>'+esc(q.explain)+'</span></div>'
-    :'<div class="kahoot-banner '+(ok?'ok':'bad')+'"><b>'+
-     (g.picked<0?t('Hết giờ rồi!','Time up!'):ok?t('Đúng rồi! +','Correct! +')+g.earned+' '+t('điểm','pts'):t('Chưa đúng rồi!','Not quite!'))+
-     '</b><br>'+t('Đáp án đúng: ','Correct answer: ')+esc(right?right.text:'')+
-     '<br><span>'+esc(q.explain)+'</span></div>')+
-   '<div class="kahoot-answers">'+q.opts.map(function(o,i){
-    return '<button type="button" disabled class="kahoot-ans a'+i+(o.ok?' right':(i===g.picked?' wrong':''))+'"><span class="shape">'+shapes[i]+'</span><span>'+esc(o.text)+(o.ok?' ✓':'')+'</span></button>';
+ if(!g.quiz){dtuOpenGame(g.lesson.n,g.segIdx||0);return ''}
+ var segs=dtuSegments(g.lesson).segs,n=g.qs.length;
+ var answered=Object.keys(g.ans).length,correct=0;
+ g.qs.forEach(function(q,qi){var a=g.ans[qi];if(a!=null&&q.opts[a]&&q.opts[a].ok)correct++});
+ var chips='<div class="dq-segs">'+segs.map(function(sg,i){
+   return '<button type="button" class="pill'+(i===g.segIdx?' on':'')+'" onclick="dtuOpenGame('+g.lesson.n+','+i+')">'+t('Đoạn ','Part ')+(i+1)+'</button>'}).join('')+'</div>';
+ var qs=g.qs.map(function(q,qi){
+  var a=g.ans[qi],st='';
+  if(g.done)st=(a!=null&&q.opts[a].ok)?' ok':' bad';
+  return '<div class="dq'+st+'" id="dq-'+qi+'"><p class="dq-p"><b>'+t('Câu ','Q')+(qi+1)+'.</b> <span class="zh">'+esc(q.prompt)+'</span></p>'+
+   (q.sub?'<div class="dq-sub">'+esc(q.sub)+'</div>':'')+
+   '<div class="dq-opts">'+q.opts.map(function(o,oi){
+    var cls='dq-opt'+(a===oi?' on':'');
+    if(g.done){if(o.ok)cls+=' right';else if(a===oi)cls+=' wrong'}
+    return '<button type="button" class="'+cls+'"'+(g.done?' disabled':'')+' onclick="dtuQuizPick('+qi+','+oi+')"><span class="dq-l">'+'ABCD'[oi]+'</span><span class="zh">'+esc(o.text)+'</span></button>';
    }).join('')+'</div>'+
-   dtuGameBoardHTML()+
-   (isTeacher||g.serverOk===false||g.practice
-    ?'<div class="kahoot-foot"><button type="button" class="btn green" style="font-size:16px;padding:12px 28px" onclick="dtuGameNext()">'+
-     (g.qi>=g.qs.length-1?t('Xem podium','See podium'):t('Câu tiếp theo','Next question'))+' →</button></div>'
-    :'<p class="sub2">'+t('Chờ cô sang câu tiếp theo nhé — điểm của các bạn vẫn đang cập nhật trên bảng.','Wait for your teacher to move on — scores are still updating on the board.')+'</p>');
+   (g.done&&!(a!=null&&q.opts[a].ok)&&q.explain?'<div class="dq-exp">💡 '+esc(q.explain)+'</div>':'')+
+  '</div>';
+ }).join('');
+ var foot=g.done
+  ?'<div class="dq-result"><div class="dq-score">'+t('Kết quả: đúng ','Score: ')+'<b>'+correct+'/'+n+'</b> '+t('câu','correct')+(correct===n?' 🎉':'')+'</div>'+
+    '<div class="dq-btns"><button type="button" class="btn ghost" onclick="dtuOpenGame('+g.lesson.n+','+g.segIdx+')">↻ '+t('Làm lại (đổi câu)','Retry (new questions)')+'</button>'+
+    (g.segIdx<segs.length-1?'<button type="button" class="btn green" onclick="dtuOpenGame('+g.lesson.n+','+(g.segIdx+1)+')">'+t('Đoạn tiếp theo →','Next part →')+'</button>':'')+
+    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng','Close')+'</button></div></div>'
+  :'<div class="dq-result"><div class="sub-meta">'+t('Đã chọn ','Answered ')+answered+'/'+n+'</div>'+
+    '<div class="dq-btns"><button type="button" class="btn green" onclick="dtuQuizSubmit()">'+t('Nộp bài & xem kết quả','Submit & check')+'</button>'+
+    '<button type="button" class="btn ghost" onclick="dtuCloseGame()">'+t('Đóng','Close')+'</button></div></div>';
+ return '<div class="dq-panel"><div class="dq-head"><h3>📝 '+t('Bài tập trắc nghiệm','Multiple-choice exercise')+'</h3>'+
+  '<div class="sub-meta">'+t('Bài ','Lesson ')+g.lesson.n+' · '+t('Đoạn ','Part ')+(g.segIdx+1)+' · '+n+t(' câu · chọn đáp án rồi bấm Nộp bài',' questions')+'</div></div>'+
+  chips+(n?qs:'<div class="empty"><p>'+t('Đoạn này chưa có câu hỏi.','No questions for this part yet.')+'</p></div>')+(n?foot:'')+'</div>';
+}
+function dtuQuizPick(qi,oi){var g=DTU_GAME;if(!g||g.done)return;g.ans[qi]=oi;dtuGameRefresh()}
+function dtuQuizSubmit(){
+ var g=DTU_GAME;if(!g)return;
+ for(var i=0;i<g.qs.length;i++)if(g.ans[i]==null){
+  toast(t('Em còn câu '+(i+1)+' chưa chọn đáp án','Question '+(i+1)+' is unanswered'));
+  var el=document.getElementById('dq-'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return;
  }
- return body+'</div></div>';
+ g.done=true;
+ var c=g.qs.filter(function(q,qi){return q.opts[g.ans[qi]].ok}).length;
+ if(!g.xpDone&&!dtuGameIsTeacher()){g.xpDone=true;if(c&&typeof addXP==='function')addXP(c*2)}
+ dtuGameRefresh();
+ var el=document.getElementById('dtuGamePanel');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function dtuGameCreateRoom(){
  var g=DTU_GAME;if(!g)return;
@@ -4721,13 +4708,8 @@ function dtuGameJoin(){
 }
 function dtuGameRefresh(){
  var el=document.getElementById('dtuGamePanel');
- if(!el)return;
- /* Giữ lại PIN/biệt danh đang gõ khi bảng tự cập nhật. */
- var pinEl=document.getElementById('dtuPinIn'),nickEl=document.getElementById('dtuNickIn');
- var pinVal=pinEl?pinEl.value:null,nickVal=nickEl?nickEl.value:null;
+ if(!el){renderKeepScroll();return}
  el.innerHTML=dtuGameHTML();
- if(pinVal!=null){var p2=document.getElementById('dtuPinIn');if(p2)p2.value=pinVal}
- if(nickVal!=null){var n2=document.getElementById('dtuNickIn');if(n2)n2.value=nickVal}
 }
 function dtuGameStart(){
  var g=DTU_GAME;if(!g)return;
@@ -6592,8 +6574,9 @@ function tabTranslate(L){
    S.transAns[key]=sub.answers[i].a===t('(chưa làm)','(blank)')?'':(sub.answers[i].a||'');
  });
  var done=transDoneCount(L,pool);
+ var subPer=(sub&&sub.status==='graded'&&Array.isArray(sub.sentComments))?sub.sentComments:null;
  var head='<div class="panel">'+hwHead(t('Dịch Việt → Trung','Translate VI → ZH'),
-   t('Liệt kê đủ ','All ')+pool.length+t(' câu của bài theo thứ tự cũ. Gõ câu tiếng Trung cho từng câu, bấm Kiểm tra để tự soát, làm xong bấm “Nộp bài cho cô” ở cuối danh sách để cô nhận bài và chấm nhé.',
+   t('Liệt kê đủ ','All ')+pool.length+t(' câu của bài theo thứ tự cũ. Gõ câu tiếng Trung cho từng câu, làm xong hết thì bấm “Kiểm tra & nộp bài” ở cuối danh sách: web chấm đúng/sai cả bài một lần và gửi bài cho cô.',
      ' sentences of this lesson. Type the Chinese for each sentence, tap Check to self-check, then submit at the end for your teacher to grade. One main answer is shown; a different wording with the same meaning still counts as correct.'))+
   '<div class="sub" id="trProgress" style="margin:0">'+t('Đã làm ','Done ')+done+'/'+pool.length+' '+t('câu','sentences')+'</div>'+
   '<div class="qprog" style="margin:8px 0 0"><i id="trBar" style="width:'+Math.round(done/pool.length*100)+'%"></i></div></div>';
@@ -6612,8 +6595,8 @@ function tabTranslate(L){
    (hint?'<div><span class="tr-hint">'+t('Gợi ý','Hint')+': <b class="zh">'+esc(hint[0])+'</b><span class="tr-hint-py">'+esc(hint[1])+'</span><span>'+esc(hint[2])+'</span>'+
     '<button type="button" aria-label="'+t('Nghe từ gợi ý','Listen to the hint word')+' '+esc(hint[0])+'" onclick="speak(\''+esc(hint[0])+'\',0.85,\''+esc(hint[1])+'\')">'+spkIcon()+'</button></span></div>':'')+
    '<div class="tr-row">'+
-    '<textarea class="tr-input zh" id="trAns-'+i+'" rows="2" placeholder="'+t('Gõ câu tiếng Trung…','Type the Chinese sentence…')+'" aria-label="'+t('Câu dịch ','Translation ')+(i+1)+'" oninput="transInput('+i+',this.value)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();checkTransItem('+i+')}">'+esc(val)+'</textarea>'+
-    '<button type="button" class="tr-check" onclick="checkTransItem('+i+')">'+t('Kiểm tra','Check')+'</button>'+
+    '<textarea class="tr-input zh" id="trAns-'+i+'" rows="2" placeholder="'+t('Gõ câu tiếng Trung…','Type the Chinese sentence…')+'" aria-label="'+t('Câu dịch ','Translation ')+(i+1)+'" oninput="transInput('+i+',this.value)">'+esc(val)+'</textarea>'+
+    
    '</div>'+
    '<div class="tr-actions">'+
     '<button type="button" class="tr-show" onclick="toggleTransAns('+i+')" aria-expanded="'+show+'">'+(show?t('Ẩn đáp án','Hide answer'):t('Xem đáp án','Show answer'))+'</button>'+
@@ -6621,15 +6604,16 @@ function tabTranslate(L){
    '</div>'+
    (checked!==undefined?'<div class="feedback show '+(checked?'ok':'bad')+'" id="trFb-'+i+'">'+
      (checked?t('Đúng ý rồi! ⭐','Great, that matches the meaning! ⭐')
-             :t('Chưa đúng ý — em sửa lại rồi kiểm tra tiếp, hoặc bấm “Xem đáp án” để đối chiếu nhé.','Not quite — revise and check again, or tap “Show answer” to compare.'))+'</div>':'')+
+             :t('Chưa đúng ý — em bấm “Xem đáp án” để đối chiếu, sửa lại rồi nộp lại nhé.','Not quite — compare with the answer, fix it and submit again.'))+'</div>':'')+
    (show?'<div class="tr-ans"><span class="zh">'+esc(cur[1])+'</span>'+(cur[2]?'<div class="py">'+esc(cur[2])+'</div>':'')+'</div>':'')+
+   (subPer&&subPer[i]&&String(subPer[i]).trim()?'<div class="sent-comment"><b>'+t('Nhận xét của cô','Teacher comment')+'</b><br>'+esc(subPer[i])+'</div>':'')+
   '</article>';
  }).join('');
  var graded=sub&&sub.status==='graded';
  var submit='<div class="panel"><div class="tr-submit-row">'+
   (S.session&&S.session.role==='teacher'
    ?'<button type="button" class="btn green" onclick="go(\'account\')">'+t('Xem bài học viên nộp để chấm','View student submissions to grade')+'</button>'
-   :'<button type="button" class="btn green" onclick="submitTranslate()">'+t('Nộp bài cho cô','Submit to teacher')+'</button>')+
+   :'<button type="button" class="btn green" onclick="submitTranslate(this)">'+t('Kiểm tra & nộp bài','Check & submit')+'</button>')+
   '<span class="sub" style="margin:0" id="trSubmitNote">'+
    (S.session&&S.session.role==='teacher'
     ?t('Bài dịch học viên nộp sẽ hiện trong Tài khoản giáo viên → Bài nộp của học sinh để cô chấm và gửi trả điểm + nhận xét.',
@@ -6640,7 +6624,7 @@ function tabTranslate(L){
   '</span></div><div id="hwResult"></div>'+
   (S.session&&S.session.role==='student'&&graded
    ?'<div class="teacher-comment"><h4>'+t('Nhận xét của cô','Teacher comment')+(sub.score?' · '+t('Điểm','Score')+' '+esc(sub.score)+'/10':'')+'</h4>'+
-     '<div class="box">'+esc(sub.comment)+'</div></div>'
+     '<div class="box">'+esc(subPer?(sub.note||t('Cô đã nhận xét ngay dưới từng câu ở trên.','See the comments under each sentence above.')):sub.comment)+'</div></div>'
    :'')+
  '</div>';
  return head+'<div class="tr-list">'+cards+'</div>'+submit;
@@ -6686,7 +6670,7 @@ function toggleTransAns(i){
  S.transShow[key]=!S.transShow[key];
  renderKeepScroll();
 }
-function submitTranslate(){
+function submitTranslate(btn){
  var L=S.lesson,pool=translatePool(L);
  if(!S.session||S.session.role!=='student'||!apiToken()){submitHomework('translate');return}
  var missing=[];
@@ -6697,6 +6681,15 @@ function submitTranslate(){
   if(el){el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el.focus()},350)}
   return;
  }
+ /* Chấm cả bài một lần trên máy, rồi nộp một lần (1 lần gọi máy chủ). */
+ var ok=0;
+ pool.forEach(function(cur,i){
+  var key=L.id+'-'+i,r=transMatch(S.transAns[key],cur[1]);
+  S.transCheck[key]=r;
+  if(r){ok++;if(!S.transXp[key]){S.transXp[key]=1;addXP(8)}}
+ });
+ S.transLast={id:L.id,ok:ok,total:pool.length};
+ renderKeepScroll();
  submitHomework('translate');
 }
 function tabGrammar(L){
@@ -9373,13 +9366,13 @@ function doLogout(){
 function mapSubmission(x){
  var meta={};try{meta=JSON.parse(x.content||'{}')}catch(e){}
  var answers=Array.isArray(meta.answers)?meta.answers:[{q:x.title||'',a:x.content||''}];
- var per=parseSentComments(x.feedback||'');
- return {id:x.id,apiId:x.id,student:x.display_name||x.student_name||x.username||meta.student||'',
+ var per=parseSentComments(x.feedback||''),note=parseFeedbackNote(x.feedback||'');
+ return {id:x.id,apiId:x.id,username:x.username||'',student:String(x.display_name||x.student_name||x.username||meta.student||'').replace(/\s*·\s*Lớp\s+.+$/,''),
   level:meta.level||'',levelLabel:meta.levelLabel||'',
   lessonId:meta.lessonId||'',lessonNo:meta.lessonNo||'',lessonTitle:meta.lessonTitle||x.title||'',
   part:meta.part||'',partLabel:meta.partLabel||x.title||'',answers:answers,
   status:x.status==='reviewed'?'graded':'pending',score:(x.score==null?'':String(x.score)),
-  comment:per?sentCommentsReadable(per):(x.feedback||''),sentComments:per,corrected:x.corrected_content||'',
+  comment:per?[note,sentCommentsReadable(per)].filter(Boolean).join('\n'):(x.feedback||''),note:note,sentComments:per,corrected:x.corrected_content||'',
   time:x.created_at?new Date(x.created_at*1000||x.created_at).toLocaleString('vi-VN'):(x.createdAt||'')};
 }
 function dedupeSubmissions(list){
@@ -9400,9 +9393,10 @@ function loadMySubmissions(){
   persistSubmissions();
  }).catch(function(){}).then(function(){S.myLoading=false;S.myLoaded=true;if(S.view==='account')render()});
 }
-function loadTeacherData(){
- if(S.tData||S.tLoading||!apiToken())return;
- S.tLoading=true;
+function loadTeacherData(force){
+ if(S.tLoading||!apiToken())return;
+ if(S.tData&&!force)return;
+ S.tLoading=true;if(force&&S.tData)renderKeepScroll();
  Promise.all([
   apiFetch('/api/students').catch(function(e){return{error:e.message}}),
   apiFetch('/api/online').catch(function(){return{}}),
@@ -9416,18 +9410,32 @@ function loadTeacherData(){
   students.forEach(function(u){if(onlineIds[u.id||u.username])u.online=true});
   var subs=res[2].submissions||res[2].items||res[2]||[];
   S.tData={students:students,onlineCount:(res[1].online_count!=null?res[1].online_count:students.filter(function(u){return u.online}).length),
-   submissions:Array.isArray(subs)?dedupeSubmissions(subs.map(mapSubmission)):[]};
+   submissions:Array.isArray(subs)?dedupeSubmissions(subs.map(mapSubmission)):[],error:res[0].error||''};
   S.submissions=S.tData.submissions;persistSubmissions();
- }).catch(function(e){S.tData={students:[],onlineCount:0,submissions:[],error:e.message}})
- .then(function(){S.tLoading=false;if(S.view==='account')render()});
+ }).catch(function(e){if(!S.tData)S.tData={students:[],onlineCount:0,submissions:[],error:e.message};else toast(e.message||'')})
+ .then(function(){S.tLoading=false;if(S.view==='account')renderKeepScroll()});
 }
-function approveStudent(id){
- apiFetch('/api/students/'+id+'/approve',{method:'POST',body:{}}).then(function(){
+function approveStudent(id,btn){
+ if(btn){btn.disabled=true;btn.textContent=t('Đang duyệt…','Approving…')}
+ return apiFetch('/api/students/'+id+'/approve',{method:'POST',body:{}}).then(function(){
+  var u=findStudent(id);if(u){u.approved=true;u.is_approved=true;u.status='approved'}
   toast(t('Đã duyệt học viên — bài học đã mở khóa','Student approved — lessons unlocked'));
-  S.tData=null;render();
+  tRefreshStudents();
  }).catch(function(e){
+  if(btn){btn.disabled=false;btn.textContent=t('Duyệt','Approve')}
   toast(t('Chưa duyệt được: ','Approval failed: ')+(e.message||''));
  });
+}
+function tApproveAll(){
+ if(!S.tData)return;
+ var waits=tStuFiltered(S.tData).filter(function(u){return !tApproved(u)&&!studentAccountLocked(u)&&u.id!=null});
+ if(!waits.length)return;
+ var i=0,okN=0,b=$('tBulk');if(b)b.innerHTML='<div class="sub-meta">'+t('Đang duyệt ','Approving ')+waits.length+'…</div>';
+ (function next(){
+  if(i>=waits.length){toast(t('Đã duyệt ','Approved ')+okN+'/'+waits.length+t(' học viên',' students'));tRefreshStudents();return}
+  var u=waits[i++];
+  apiFetch('/api/students/'+u.id+'/approve',{method:'POST',body:{}}).then(function(){u.approved=true;u.is_approved=true;u.status='approved';okN++}).catch(function(){}).then(next);
+ })();
 }
 /* Quyền giáo viên: khóa/mở từng cấp, khóa/mở và xóa tài khoản học viên.
    Các thao tác này gọi máy chủ thật; nếu máy chủ chưa có điểm tương ứng
@@ -9438,7 +9446,7 @@ function adminLimit(action,e){
     ' yet, so nothing was changed. This endpoint needs to be added on the Cloudflare server (nana-chinese-api) first.')+
   ((e&&e.message)?' ('+e.message+')':'');
  toast(S.adminMsg);
- render();
+ renderKeepScroll();
 }
 function adminRequest(attempts){
  var i=0;
@@ -9465,7 +9473,7 @@ function toggleStudentLevel(id,level){
   u.locked_levels=nextLocked?cur.concat([level]):cur.filter(function(x){return x!==level});
   S.adminMsg='';
   toast(nextLocked?t('Đã khóa cấp này cho học viên','Level locked for this student'):t('Đã mở cấp này cho học viên','Level unlocked for this student'));
-  render();
+  tRefreshStudents();
  }).catch(function(e){adminLimit(t('khóa/mở từng cấp HSK cho học viên','locking/unlocking a level per student'),e)});
 }
 function toggleStudentLock(id){
@@ -9480,11 +9488,11 @@ function toggleStudentLock(id){
   else if(u.status==='locked'||u.status==='disabled')u.status=(u.approved||u.is_approved)?'approved':'pending';
   S.adminMsg='';
   toast(nextLocked?t('Đã khóa tài khoản học viên','Student account locked'):t('Đã mở khóa tài khoản học viên','Student account unlocked'));
-  render();
+  tRefreshStudents();
  }).catch(function(e){adminLimit(t('khóa/mở tài khoản học viên','locking/unlocking a student account'),e)});
 }
 function deleteStudent(id){
- if(S.confirmDeleteId!==String(id)){S.confirmDeleteId=String(id);render();return}
+ if(S.confirmDeleteId!==String(id)){S.confirmDeleteId=String(id);tRefreshStudents();return}
  adminRequest([
   ['/api/students/'+id,'DELETE',{}],
   ['/api/students/'+id+'/delete','POST',{}]
@@ -9493,13 +9501,13 @@ function deleteStudent(id){
    S.tData.students=S.tData.students.filter(function(u){return String(u.id)!==String(id)});
   S.confirmDeleteId=null;S.adminMsg='';
   toast(t('Đã xóa tài khoản học viên','Student account deleted'));
-  render();
+  tRefreshStudents();
  }).catch(function(e){
   S.confirmDeleteId=null;
   adminLimit(t('xóa tài khoản học viên','deleting a student account'),e);
  });
 }
-function cancelDeleteStudent(){S.confirmDeleteId=null;render()}
+function cancelDeleteStudent(){S.confirmDeleteId=null;tRefreshStudents()}
 function submitHomework(part){
  var L=S.lesson;if(!L)return;
  if(!S.session||S.session.role!=='student'||!apiToken()){
@@ -9510,7 +9518,7 @@ function submitHomework(part){
  if(part==='read'){
   for(var q=11;q<=24;q++){var a=S.readAns[L.id+'-'+q]||'';if(!a)missing++;answers.push({q:t('Câu ','Question ')+q,a:a||t('(chưa chọn)','(blank)')})}
  }else if(part==='translate'){
-  translatePool(L).forEach(function(cur,i){var a=String(S.transAns[L.id+'-'+i]||'').trim();if(!a)missing++;answers.push({q:(i+1)+'. '+cur[0],a:a||t('(chưa làm)','(blank)')})});
+  translatePool(L).forEach(function(cur,i){var a=String(S.transAns[L.id+'-'+i]||'').trim();if(!a)missing++;answers.push({q:(i+1)+'. '+cur[0],a:a||t('(chưa làm)','(blank)'),ok:a?transMatch(a,cur[1]):false})});
  }else{
   (L.homework||[]).forEach(function(x,i){var a=(S.hwSent[L.id+'-'+i]||'').trim();if(!a)missing++;answers.push({q:x[0]+' ('+x[1]+') — '+x[2],a:a||t('(chưa làm)','(blank)')})});
  }
@@ -9529,6 +9537,7 @@ function submitHomework(part){
   S.submissions=S.submissions.filter(function(x){return !(x.student===sub.student&&x.lessonId===sub.lessonId&&x.part===sub.part)});
   S.submissions.unshift(sub);persistSubmissions();S.myLoaded=false;
   if(el)el.innerHTML='<div class="feedback show ok"><div class="mascot-row"><img src="assets/img/4f02dcc754a88e54.webp" alt="Nhân vật Nana mini" style="width:64px;height:64px"><div>'+
+   (part==='translate'&&S.transLast&&S.transLast.id===L.id?'<b>'+t('Kết quả kiểm tra: đúng ','Check result: ')+S.transLast.ok+'/'+S.transLast.total+t(' câu. ',' correct. ')+'</b>':'')+
    t('Đã nộp ','Submitted ')+partLabel+' · '+lessonNoLabel(S.level,L.n)+t(' cho cô. Cô chấm/sửa xong, điểm + nhận xét sẽ hiện trong mục Tài khoản của em. Sửa lại câu rồi bấm nộp lại nếu muốn cập nhật.',' — score and comments will appear in your Account once graded. Edit and submit again to update.')+
    ' <button class="btn ghost" style="min-height:42px;padding:8px 14px" onclick="go(\'account\')">'+t('Xem bài của tôi','My submissions')+'</button></div></div></div>';
   toast(t('Đã nộp bài cho cô','Submitted to your teacher'));
@@ -9537,66 +9546,81 @@ function submitHomework(part){
   toast(t('Chưa nộp được bài, thử lại nhé','Submit failed, please retry'));
  });
 }
-function gradeSubmission(id){
+function gradeSubmission(id,btn){
  var sub=S.submissions.find(function(x){return String(x.id)===String(id)});if(!sub)return;
  var score=($('gradeScore-'+id).value||'').trim().replace(',','.');
  var num=parseFloat(score);
  if(isNaN(num)||num<0||num>10){toast(t('Nhập điểm từ 0 đến 10 nhé','Enter a score from 0 to 10'));$('gradeScore-'+id).focus();return}
+ var perMode=sub.part==='sent'||sub.part==='translate';
+ var noteEl=$('gradeComment-'+id),note=noteEl?noteEl.value.trim():'';
  var comment='',feedback='',per=null;
- if(sub.part==='sent'){
-  per=sub.answers.map(function(x,i){
-   var el=$('gradeSentComment-'+id+'-'+i);
-   return el?el.value.trim():'';
-  });
-  if(!per.some(function(c){return !!c})){
-   toast(t('Cô viết nhận xét vào hộp trắng dưới ít nhất một câu nhé','Please write a comment in the white box under at least one sentence'));
+ if(perMode){
+  per=sub.answers.map(function(x,i){var el=$('gradeSentComment-'+id+'-'+i);return el?el.value.trim():''});
+  if(!per.some(function(c){return !!c})&&!note){
+   toast(t('Cô viết nhận xét vào ô dưới ít nhất một câu (hoặc nhận xét chung) nhé','Write a comment under at least one sentence, or an overall comment'));
    var first=$('gradeSentComment-'+id+'-0');if(first)first.focus();
    return;
   }
-  comment=sentCommentsReadable(per);
-  feedback=SENT_COMMENT_PREFIX+JSON.stringify(per);
+  comment=[note,sentCommentsReadable(per)].filter(Boolean).join('\n');
+  feedback=SENT_COMMENT_PREFIX+JSON.stringify({per:per,note:note});
  }else{
-  comment=($('gradeComment-'+id).value||'').trim();
-  if(!comment){toast(t('Viết nhận xét cho học viên nhé','Please write a comment'));$('gradeComment-'+id).focus();return}
+  comment=note;
+  if(!comment){toast(t('Viết nhận xét cho học viên nhé','Please write a comment'));if(noteEl)noteEl.focus();return}
   feedback=comment;
  }
+ if(btn){btn.disabled=true;btn.textContent=t('Đang gửi…','Sending…')}
  var corrected=sub.answers.map(function(x){return x.q+': '+x.a}).join('\n');
  apiFetch('/api/submissions/'+id+'/review',{method:'POST',body:{feedback:feedback,corrected_content:corrected,score:num}})
  .then(function(){
-  sub.status='graded';sub.score=String(num);sub.comment=comment;sub.sentComments=per;sub.updated=false;
+  sub.status='graded';sub.score=String(num);sub.comment=comment;sub.note=perMode?note:'';sub.sentComments=per;sub.updated=false;
   sub.gradedAt=new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
-  persistSubmissions();S.tData=null;loadMailbox(true);
-  toast(t('Đã gửi trả bài đã chấm cho ','Graded work sent back to ')+sub.student+t(' — học viên nhận thông báo trong hộp thư',' — the student gets a mailbox notification'));
-  render();
- }).catch(function(e){toast(t('Chưa gửi được: ','Could not send: ')+(e.message||''))});
+  if(S.gDraft)Object.keys(S.gDraft).forEach(function(k){if(k.indexOf(id+'|')===0)delete S.gDraft[k]});
+  if(S.gOpen)S.gOpen[id]=false;
+  persistSubmissions();loadMailbox(true);
+  toast(t('Đã gửi trả bài đã chấm cho ','Graded work sent back to ')+sub.student);
+  renderKeepScroll();
+ }).catch(function(e){
+  if(btn){btn.disabled=false;btn.textContent=t('Chấm xong — gửi trả học viên','Grade and send back')}
+  toast(t('Chưa gửi được: ','Could not send: ')+(e.message||''));
+ });
 }
 function submissionCard(sub,forTeacher){
  var graded=sub.status==='graded';
  var per=Array.isArray(sub.sentComments)?sub.sentComments:null;
+ var perMode=sub.part==='sent'||sub.part==='translate';
+ var auto=sub.part==='translate'?transAutoInfo(sub):null;
+ var D=S.gDraft||{};
+ var dv=function(k,def){return D[sub.id+'|'+k]!=null?D[sub.id+'|'+k]:def};
  var html='<article class="sub-card"><h4>'+(sub.levelLabel?esc(sub.levelLabel)+' · ':'')+esc(sub.partLabel)+' · '+lessonNoLabel(sub.level,sub.lessonNo)+' — '+esc(displayLessonTitle(sub.level,sub.lessonNo,sub.lessonTitle))+'</h4>'+
   '<div class="sub-meta">'+(forTeacher?esc(sub.student)+' · ':'')+t('Nộp lúc ','Submitted ')+esc(sub.time)+' · '+
-  '<span class="badge-status'+(graded?' graded':'')+'">'+(graded?t('Đã chấm','Graded'):(sub.updated?t('Học sinh đã sửa — chờ chấm lại','Edited — waiting for re-grading'):t('Chờ cô chấm','Waiting for grading')))+'</span></div>'+
+  '<span class="badge-status'+(graded?' graded':'')+'">'+(graded?t('Đã chấm','Graded'):(sub.updated?t('Học sinh đã sửa — chờ chấm lại','Edited — waiting for re-grading'):t('Chờ cô chấm','Waiting for grading')))+'</span>'+
+  (auto&&forTeacher?' · <span class="g-auto">'+t('Máy chấm đúng ','Auto: ')+auto.ok+'/'+auto.total+'</span>':'')+'</div>'+
   sub.answers.map(function(x,i){
-   var box='';
-   if(forTeacher&&sub.part==='sent'){
-    box='<div class="grade-sent"><label for="gradeSentComment-'+sub.id+'-'+i+'">'+t('Nhận xét của cô — Câu ','Teacher comment — Sentence ')+(i+1)+'</label>'+
-     '<textarea id="gradeSentComment-'+sub.id+'-'+i+'" rows="2" placeholder="'+t('Nhận xét riêng câu này, gợi ý sửa…','Comment on this sentence, suggest a fix…')+'">'+esc(per&&per[i]?per[i]:'')+'</textarea></div>';
+   var box='',ref='';
+   if(auto&&forTeacher&&auto.pool&&auto.pool[i]){
+    var r=auto.res[i];
+    ref='<div class="g-ref'+(r===false?' bad':'')+'">'+(r===true?'✓ ':r===false?'✗ ':'')+t('Đáp án: ','Answer: ')+'<span class="zh">'+esc(auto.pool[i][1])+'</span></div>';
+   }
+   if(forTeacher&&perMode){
+    box='<div class="grade-sent"><label for="gradeSentComment-'+sub.id+'-'+i+'">'+t('Nhận xét câu ','Comment — sentence ')+(i+1)+'</label>'+
+     '<textarea id="gradeSentComment-'+sub.id+'-'+i+'" rows="2" oninput="gDraft(\''+sub.id+'|'+i+'\',this.value)" placeholder="'+t('Nhận xét riêng câu này, gợi ý sửa…','Comment on this sentence…')+'">'+esc(dv(i,per&&per[i]?per[i]:''))+'</textarea></div>';
    }else if(per&&per[i]&&String(per[i]).trim()){
     box='<div class="sent-comment"><b>'+t('Nhận xét của cô','Teacher comment')+' · '+t('Câu','Sentence')+' '+(i+1)+'</b><br>'+esc(per[i])+'</div>';
    }
-   return '<div class="sub-ans"><b class="zh">'+esc(x.q)+'</b><br><span class="zh">'+esc(x.a)+'</span>'+box+'</div>';
+   return '<div class="sub-ans"><b class="zh">'+esc(x.q)+'</b><br><span class="zh">'+esc(x.a)+'</span>'+ref+box+'</div>';
   }).join('');
  if(graded)html+='<div class="feedback show ok"><b>'+t('Điểm','Score')+': '+esc(sub.score)+'/10</b>'+
-  (per?'':'<br>'+esc(sub.comment))+
+  (per?(sub.note?'<br><b>'+t('Nhận xét chung','Overall')+':</b> '+esc(sub.note):''):'<br>'+esc(sub.comment))+
   (sub.gradedAt?'<br><span class="sub-meta">'+t('Cô gửi trả lúc ','Returned ')+esc(sub.gradedAt)+'</span>':'')+'</div>';
- if(forTeacher)html+='<div class="grade-grid"><div class="field"><label for="gradeScore-'+sub.id+'">'+t('Điểm /10','Score /10')+'</label>'+
-  '<input id="gradeScore-'+sub.id+'" inputmode="decimal" placeholder="8.5" value="'+esc(sub.score)+'"></div>'+
-  (sub.part==='sent'
-   ?'<div class="field"><label>'+t('Nhận xét từng câu','Per-sentence comments')+'</label><div class="sub-meta">'+t('Cô viết vào hộp trắng riêng dưới mỗi câu ở trên, học viên sẽ thấy đúng dưới câu đó.','Write in the white box under each sentence above; the student sees it right under that sentence.')+'</div></div>'
-   :'<div class="field"><label for="gradeComment-'+sub.id+'">'+t('Nhận xét / sửa bài','Comment / corrections')+'</label>'+
-    '<textarea id="gradeComment-'+sub.id+'" rows="3" placeholder="'+t('Nhận xét từng câu, gợi ý sửa…','Comment on each answer…')+'">'+esc(sub.comment)+'</textarea></div>')+
+ if(forTeacher){
+  var sugg=(auto&&auto.total)?String(Math.round(auto.ok/auto.total*100)/10):'';
+  html+='<div class="grade-grid"><div class="field"><label for="gradeScore-'+sub.id+'">'+t('Điểm /10','Score /10')+(sugg?' <span class="sub-meta">('+t('gợi ý ','suggested ')+sugg+')</span>':'')+'</label>'+
+  '<input id="gradeScore-'+sub.id+'" inputmode="decimal" placeholder="8.5" oninput="gDraft(\''+sub.id+'|score\',this.value)" value="'+esc(dv('score',sub.score!==''?sub.score:sugg))+'"></div>'+
+  '<div class="field"><label for="gradeComment-'+sub.id+'">'+(perMode?t('Nhận xét chung (không bắt buộc)','Overall comment (optional)'):t('Nhận xét / sửa bài','Comment / corrections'))+'</label>'+
+    '<textarea id="gradeComment-'+sub.id+'" rows="3" oninput="gDraft(\''+sub.id+'|note\',this.value)" placeholder="'+t('Nhận xét chung cho cả bài…','Overall comment…')+'">'+esc(dv('note',perMode?(sub.note||''):sub.comment))+'</textarea></div>'+
   '</div>'+
-  '<button class="btn green" onclick="gradeSubmission(\''+sub.id+'\')">'+(graded?t('Gửi lại bài đã sửa','Send updated grading'):t('Chấm xong — gửi trả học viên','Grade and send back'))+'</button>';
+  '<button class="btn green" onclick="gradeSubmission(\''+sub.id+'\',this)">'+(graded?t('Gửi lại bài đã sửa','Send updated grading'):t('Chấm xong — gửi trả học viên','Grade and send back'))+'</button>';
+ }
  return html+'</article>';
 }
 function fmtTime(v){
@@ -10082,28 +10106,8 @@ function normalizeRank(d){
   return {name:name,username:x.username||'',className:className,known:known,star:star,total:total};
  }).filter(function(r){return r&&r.name});
 }
-function loadLeaderboard(){
- if(RANK.loading)return;
- if(!S.session||!apiToken()){RANK.rows=[];return}
- RANK.loading=true;
- var mine=myVocabStats();
- /* Gửi tiến độ của mình lên máy chủ (nếu máy chủ có điểm nhận) */
- apiFetch('/api/progress',{method:'POST',body:{known_count:mine.known,star_count:mine.star,total:mine.total,xp:S.xp}}).catch(function(){});
- var paths=['/api/leaderboard','/api/rankings','/api/students'];
- var tryPath=function(i){
-  if(i>=paths.length){RANK.rows=[];RANK.source='';RANK.loading=false;if(S.view==='leaderboard')render();return}
-  apiFetch(paths[i]).then(function(d){
-   var rows=normalizeRank(d);
-   if(rows.length){RANK.rows=rows;RANK.source=paths[i];RANK.loading=false;if(S.view==='leaderboard')render()}
-   else tryPath(i+1);
-  }).catch(function(){tryPath(i+1)});
- };
- tryPath(0);
-}
-function openLeaderboard(){
- S.view='leaderboard';window.scrollTo({top:0});render();
- loadLeaderboard();
-}
+function loadLeaderboard(){/* Đã bỏ bảng xếp hạng: không gọi máy chủ */}
+function openLeaderboard(){goHomeHero()}
 function viewLeaderboard(){
  var mine=myVocabStats();
  var rows=(RANK.rows||[]).slice();
@@ -10332,7 +10336,6 @@ function viewWorld(){
  var isTeacher=!!(S.session&&S.session.role==='teacher');
  var head='<h2 class="sec"><span class="world-head-badge" aria-hidden="true">世界</span>'+t('Thế giới mở','Open World')+'</h2>'+
   '<p class="sub" style="margin:0 0 10px">'+t('Một thị trấn nhỏ của lớp mình: em điều khiển nhân vật đi lại khắp bản đồ, ghé thăm nhà của từng bạn và vào trong nhà chơi. Mỗi học viên có một căn nhà riêng có biển tên; nhà của em có lá cờ đỏ để dễ tìm.','A little town for our class: walk your character around the map, visit each friend’s house and step inside. Every student has their own house with a name sign; yours has a red flag.')+
-  ' <button type="button" class="btn ghost" style="min-height:40px;padding:7px 14px" onclick="openLeaderboard()">★ '+t('Bảng xếp hạng','Leaderboard')+'</button>'+
   (isTeacher?'':' <button type="button" class="btn ghost" style="min-height:40px;padding:7px 14px" onclick="WORLD.genderPick=true;render()">'+t('Đổi nhân vật','Change character')+' ('+(worldGender()==='f'?t('Nữ','Female'):worldGender()==='m'?t('Nam','Male'):t('chưa chọn','not chosen'))+')</button>')+'</p>'+
   '<div class="wmap-help"><span>'+t('Phím W A S D / mũi tên: đi lại','W A S D / arrow keys: walk')+'</span><span>'+t('Chạm vào bản đồ: nhân vật tự đi tới','Tap the map: your character walks there')+'</span><span>'+t('Cần điều khiển góc trái: kéo để đi','Joystick bottom-left: drag to walk')+'</span><span>'+t('Phím E / nút đỏ: vào nhà, chào bạn','E key / red button: enter a house, say hi')+'</span></div>';
  if(S.game){
@@ -11269,59 +11272,7 @@ function viewAccount(){
   ' · '+t('Đang hoạt động','Active now')+': '+esc(currentActivity())+'</div>'+
   (!isTeacher&&!ses.approved?'<div class="sub-meta">🔒 '+t('Chờ cô duyệt — hiện xem thử 2 bài đầu mỗi cấp. Cô duyệt xong sẽ mở khóa tất cả bài.','Waiting for teacher approval — previewing the first 2 lessons of each level.')+'</div>':'')+
   '</div><button class="btn ghost" onclick="doLogout()">'+t('Đăng xuất','Log out')+'</button></div></div>';
- if(isTeacher){
-  loadTeacherData();
-  var td=S.tData;
-  if(!td)return '<h2 class="sec">'+t('Trang giáo viên','Teacher page')+'</h2>'+head+
-   '<div class="panel"><p class="sub" style="margin:0">'+t('Đang tải danh sách học viên và bài nộp…','Loading students and submissions…')+'</p></div>';
-  var students=td.students||[],subs=td.submissions||[];
-  var pending=subs.filter(function(x){return x.status!=='graded'}).length;
-  return '<h2 class="sec">'+t('Trang giáo viên','Teacher page')+'</h2>'+head+
-  '<div class="panel"><h3 style="margin-top:0">'+t('Học viên đã đăng ký','Registered students')+' · '+students.length+
-   ' · <span style="color:var(--green)">● '+td.onlineCount+' online</span> '+
-   '<button class="btn ghost" style="min-height:42px;padding:8px 14px" onclick="S.tData=null;render()">'+t('Làm mới','Refresh')+'</button></h3>'+
-   '<div class="sub-meta">'+t('Học viên hiện đúng mục lớp đã chọn khi đăng ký (HSK1–HSK4, Thương mại, Tiếng Trung Duy Tân). Cô có thể khóa/mở từng lớp, khóa/mở hoặc xóa tài khoản của từng học viên ngay tại đây. Nếu máy chủ chưa hỗ trợ thao tác nào, web sẽ báo rõ và không thay đổi dữ liệu.','You can lock/unlock each level (HSK 1–4, Business), lock/unlock or delete each student account here. If the server does not support an action yet, the site says so clearly and changes nothing.')+'</div>'+
-   (S.adminMsg?'<div class="admin-note" role="alert">'+esc(S.adminMsg)+'</div>':'')+
-   (students.length?(function(){var card=function(u){
-     var display=u.display_name||u.name||u.username||'';
-     var approved=(u.approved===true||u.approved===1||u.is_approved===true||u.is_approved===1||u.status==='approved');
-     var acctLocked=studentAccountLocked(u);
-     var lockedLevels=studentLockedLevels(u);
-     var levelBtns=[['hsk1','HSK1'],['hsk2','HSK2'],['hsk3','HSK3'],['hsk4','HSK4'],['biz',t('Thương mại','Business')],['dtu',t('Tiếng Trung Duy Tân','DTU Chinese')]];
-     var admin='';
-     if(u.id!=null){
-      admin='<div class="level-locks" role="group" aria-label="'+t('Khóa/mở từng cấp cho học viên này','Lock/unlock levels for this student')+'">'+
-       '<span class="ll-label">'+t('Khóa cấp:','Lock levels:')+'</span>'+
-       levelBtns.map(function(lv){
-        var lk=lockedLevels.indexOf(lv[0])>=0;
-        return '<button type="button" class="level-lock'+(lk?' locked':'')+'" aria-pressed="'+lk+'" onclick="toggleStudentLevel(\''+u.id+'\',\''+lv[0]+'\')">'+(lk?'🔒 ':'🔓 ')+lv[1]+'</button>';
-       }).join('')+'</div>'+
-       '<div class="admin-actions">'+
-       (!approved?'<button class="btn green" onclick="approveStudent(\''+u.id+'\')">'+t('Duyệt — mở khóa bài','Approve — unlock lessons')+'</button>':'')+
-       '<button class="btn ghost" onclick="toggleStudentLock(\''+u.id+'\')">'+(acctLocked?t('Mở khóa tài khoản','Unlock account'):t('Khóa tài khoản','Lock account'))+'</button>'+
-       (S.confirmDeleteId===String(u.id)
-        ?'<span style="font-weight:850;color:#8F2A1E">'+t('Xóa hẳn tài khoản này?','Delete this account for good?')+'</span>'+
-         '<button class="btn danger" onclick="deleteStudent(\''+u.id+'\')">'+t('Xóa hẳn','Delete')+'</button>'+
-         '<button class="btn ghost" onclick="cancelDeleteStudent()">'+t('Hủy','Cancel')+'</button>'
-        :'<button class="btn danger" onclick="deleteStudent(\''+u.id+'\')">'+t('Xóa tài khoản','Delete account')+'</button>')+
-       '</div>';
-     }
-     return '<div class="sub-card"><h4>'+(u.online?'🟢 ':'⚪ ')+esc(display)+' <span class="sub-meta">@'+esc(u.username||'')+'</span></h4>'+
-      '<div class="sub-meta">'+(u.online?t('Đang online','Online now'):t('Không online','Offline'))+
-      (u.last_seen?' · '+t('Hoạt động cuối','Last seen')+' '+esc(fmtTime(u.last_seen)):'')+
-      ' · '+(acctLocked?'🔒 '+t('Tài khoản đã khóa','Account locked'):(approved?'✅ '+t('Đã duyệt','Approved'):'🔒 '+t('Chờ duyệt','Waiting for approval')))+
-      (lockedLevels.length?' · '+t('Cấp đang khóa: ','Locked levels: ')+esc(lockedLevels.join(', ')):'')+'</div>'+
-      admin+
-      '</div>';
-    };return REG_CATS.concat([['',t('Chưa chọn lớp','No class chosen')]]).map(function(cat){
-      var inCat=students.filter(function(u){return regCatOfStudent(u)===cat[0]});
-      return inCat.length?'<h4 class="reg-cat-head">'+esc(cat[1])+' · '+inCat.length+' '+t('học viên','students')+'</h4>'+inCat.map(card).join(''):'';
-     }).join('')})()
-    :'<div class="empty"><p>'+t('Chưa có học viên đăng ký. Học viên tự đăng ký trên web rồi cô duyệt tại đây.','No registered students yet.')+'</p></div>')+'</div>'+
-  '<div class="panel"><h3 style="margin-top:0">'+t('Bài nộp của học sinh','Student submissions')+' · '+subs.length+' ('+pending+' '+t('chờ chấm','waiting')+')</h3>'+
-   (subs.length?subs.map(function(x){return submissionCard(x,true)}).join('')
-    :'<div class="empty"><p>'+t('Chưa có bài nộp. Học sinh nộp bài Dịch / Đặt câu / Đọc hiểu thì bài sẽ hiện ở đây để cô chấm và gửi trả.','No submissions yet.')+'</p></div>')+'</div>';
- }
+ if(isTeacher)return viewTeacher(head);
  loadMySubmissions();
  var mine=S.submissions.filter(function(x){return !x.student||x.student===ses.name});
  return '<h2 class="sec">'+t('Tài khoản của tôi','My account')+'</h2>'+head+
@@ -11332,6 +11283,277 @@ function viewAccount(){
    :'<div class="empty"><p>'+t('Em chưa nộp bài nào. Vào mục học của lớp em, làm bài rồi bấm “Nộp bài cho cô” nhé.','No submissions yet. Open your class, finish a task and submit it.')+'</p>'+
      '<button class="btn green" onclick="goToMyClass()">'+t('Vào học lớp ','Open my class ')+esc(regCatLabel(myClassCat())||ses.className||'')+'</button></div>')+'</div>';
 }
+/* ===== Trang giáo viên v2: tab Học viên (chia lớp) + tab Chấm bài (theo cấp → bài) ===== */
+function tApproved(u){return !!u&&(u.approved===true||u.approved===1||u.is_approved===true||u.is_approved===1||u.status==='approved')}
+function tCats(){return REG_CATS.concat([['none',t('Chưa chọn lớp','No class')]])}
+function tCatOf(u){return regCatOfStudent(u)||'none'}
+function tStuFiltered(td){
+ var list=(td.students||[]).slice(),cls=S.tClass||'all',f=S.tStuFilter||'all',q=String(S.tSearch||'').trim().toLowerCase();
+ if(cls!=='all')list=list.filter(function(u){return tCatOf(u)===cls});
+ if(f==='wait')list=list.filter(function(u){return !tApproved(u)&&!studentAccountLocked(u)});
+ else if(f==='ok')list=list.filter(function(u){return tApproved(u)});
+ else if(f==='online')list=list.filter(function(u){return u.online});
+ else if(f==='locked')list=list.filter(function(u){return studentAccountLocked(u)});
+ if(q)list=list.filter(function(u){return (String(u.display_name||u.name||'')+' '+String(u.username||'')).toLowerCase().indexOf(q)>=0});
+ list.sort(function(a,b){
+  var wa=!tApproved(a)&&!studentAccountLocked(a)?0:1,wb=!tApproved(b)&&!studentAccountLocked(b)?0:1;
+  if(wa!==wb)return wa-wb;
+  if(!!b.online!==!!a.online)return b.online?1:-1;
+  return String(a.display_name||a.username||'').localeCompare(String(b.display_name||b.username||''),'vi');
+ });
+ return list;
+}
+function tStudentCard(u){
+ var display=String(u.display_name||u.name||u.username||'').replace(/\s*·\s*Lớp\s+.+$/,'');
+ var approved=tApproved(u),acctLocked=studentAccountLocked(u),lockedLevels=studentLockedLevels(u);
+ var cat=tCatOf(u),catLabel=cat==='none'?t('Chưa chọn lớp','No class'):regCatLabel(cat);
+ var status=acctLocked?'<span class="t-st lock">🔒 '+t('Đã khóa','Locked')+'</span>'
+  :(approved?'<span class="t-st ok">✓ '+t('Đã duyệt','Approved')+'</span>':'<span class="t-st wait">⏳ '+t('Chờ duyệt','Waiting')+'</span>');
+ var levelBtns=[['hsk1','HSK1'],['hsk2','HSK2'],['hsk3','HSK3'],['hsk4','HSK4'],['biz',t('Thương mại','Business')],['dtu',t('Duy Tân','DTU')]];
+ var id=u.id;
+ var html='<div class="t-stu'+(!approved&&!acctLocked?' is-wait':'')+'" id="tStu-'+esc(id)+'">'+
+  '<div class="t-stu-main"><div class="t-stu-name"><span class="t-dot'+(u.online?' on':'')+'" title="'+(u.online?'Online':'Offline')+'"></span>'+esc(display)+
+  ' <span class="sub-meta">@'+esc(u.username||'')+'</span></div>'+
+  '<div class="t-stu-meta"><span class="t-cls">'+esc(catLabel)+'</span>'+status+
+  (u.last_seen&&!u.online?'<span class="sub-meta">'+t('Hoạt động cuối ','Last seen ')+esc(fmtTime(u.last_seen))+'</span>':'')+
+  (u.online?'<span class="sub-meta" style="color:var(--green)">'+t('Đang online','Online')+'</span>':'')+
+  (lockedLevels.length?'<span class="sub-meta">'+t('Khóa cấp: ','Locked: ')+esc(lockedLevels.join(', '))+'</span>':'')+'</div></div>';
+ if(id==null)return html+'</div>';
+ html+='<div class="t-stu-act">'+
+  (!approved&&!acctLocked?'<button type="button" class="btn green t-approve" onclick="approveStudent(\''+id+'\',this)">'+t('Duyệt','Approve')+'</button>':'')+
+  '<button type="button" class="btn ghost t-more" aria-expanded="'+(S.tOpenStu===String(id))+'" onclick="tToggleStu(\''+id+'\')">'+(S.tOpenStu===String(id)?t('Thu gọn','Less'):t('Quyền ▾','Access ▾'))+'</button></div>';
+ if(S.tOpenStu===String(id)){
+  html+='<div class="t-stu-more"><div class="level-locks" role="group"><span class="ll-label">'+t('Khóa cấp:','Lock levels:')+'</span>'+
+   levelBtns.map(function(lv){var lk=lockedLevels.indexOf(lv[0])>=0;
+    return '<button type="button" class="level-lock'+(lk?' locked':'')+'" aria-pressed="'+lk+'" onclick="toggleStudentLevel(\''+id+'\',\''+lv[0]+'\')">'+(lk?'🔒 ':'🔓 ')+lv[1]+'</button>'}).join('')+'</div>'+
+   '<div class="admin-actions"><button class="btn ghost" onclick="toggleStudentLock(\''+id+'\')">'+(acctLocked?t('Mở khóa tài khoản','Unlock account'):t('Khóa tài khoản','Lock account'))+'</button>'+
+   (S.confirmDeleteId===String(id)
+    ?'<span style="font-weight:850;color:#8F2A1E">'+t('Xóa hẳn tài khoản này?','Delete for good?')+'</span><button class="btn danger" onclick="deleteStudent(\''+id+'\')">'+t('Xóa hẳn','Delete')+'</button><button class="btn ghost" onclick="cancelDeleteStudent()">'+t('Hủy','Cancel')+'</button>'
+    :'<button class="btn danger" onclick="deleteStudent(\''+id+'\')">'+t('Xóa tài khoản','Delete account')+'</button>')+
+   '</div></div>';
+ }
+ return html+'</div>';
+}
+function tToggleStu(id){S.tOpenStu=S.tOpenStu===String(id)?null:String(id);S.confirmDeleteId=null;tRefreshStudents()}
+function tStuName(u){return String(u.display_name||u.name||u.username||'').replace(/\s*·\s*Lớp\s+.+$/,'')}
+function tStuSubs(u){
+ var subs=(S.tData&&S.tData.submissions)||[],nm=tStuName(u);
+ return subs.filter(function(x){return (u.username&&x.username===u.username)||(!x.username&&x.student===nm)});
+}
+function tSortBy(k){
+ var c=S.tSort||{k:'',dir:1};
+ S.tSort={k:k,dir:c.k===k?-c.dir:1};tRefreshStudents();
+}
+function tStudentListHTML(td){
+ var list=tStuFiltered(td);
+ if(!list.length)return '<div class="empty"><p>'+t('Không có học viên nào khớp bộ lọc.','No students match.')+'</p></div>';
+ var srt=S.tSort;
+ if(srt&&srt.k){
+  var val=function(u){
+   if(srt.k==='name')return tStuName(u).toLowerCase();
+   if(srt.k==='user')return String(u.username||'').toLowerCase();
+   if(srt.k==='cls')return tCatOf(u);
+   if(srt.k==='st')return studentAccountLocked(u)?2:(tApproved(u)?1:0);
+   if(srt.k==='seen')return u.online?9e12:(+new Date(u.last_seen*1000||u.last_seen)||0);
+   if(srt.k==='subs')return tStuSubs(u).length;
+   if(srt.k==='avg'){var g=tStuSubs(u).filter(function(x){return x.status==='graded'&&x.score!==''});return g.length?g.reduce(function(a,x){return a+(+x.score||0)},0)/g.length:-1}
+   return 0;
+  };
+  list.sort(function(a,b){var va=val(a),vb=val(b);return (va<vb?-1:va>vb?1:0)*srt.dir});
+ }
+ var th=function(k,label){var on=srt&&srt.k===k;return '<th><button type="button" class="xl-sort'+(on?' on':'')+'" onclick="tSortBy(\''+k+'\')">'+label+(on?(srt.dir>0?' ▲':' ▼'):'')+'</button></th>'};
+ var rows=list.map(function(u,i){
+  var approved=tApproved(u),locked=studentAccountLocked(u),id=u.id,cat=tCatOf(u);
+  var subs=tStuSubs(u),pend=subs.filter(function(x){return x.status!=='graded'}).length;
+  var g=subs.filter(function(x){return x.status==='graded'&&x.score!==''});
+  var avg=g.length?(Math.round(g.reduce(function(a,x){return a+(+x.score||0)},0)/g.length*10)/10):'';
+  var st=locked?'<span class="t-st lock">🔒 '+t('Đã khóa','Locked')+'</span>':(approved?'<span class="t-st ok">✓ '+t('Đã duyệt','Approved')+'</span>':'<span class="t-st wait">⏳ '+t('Chờ duyệt','Waiting')+'</span>');
+  var open=S.tOpenStu===String(id);
+  var tr='<tr class="'+(!approved&&!locked?'is-wait':'')+(open?' is-open':'')+'" id="tStu-'+esc(id)+'">'+
+   '<td class="xl-n">'+(i+1)+'</td>'+
+   '<td class="xl-name"><span class="t-dot'+(u.online?' on':'')+'"></span>'+esc(tStuName(u))+'</td>'+
+   '<td>@'+esc(u.username||'')+'</td>'+
+   '<td>'+esc(cat==='none'?t('Chưa chọn','None'):regCatLabel(cat))+'</td>'+
+   '<td>'+st+'</td>'+
+   '<td class="xl-seen">'+(u.online?'<b style="color:var(--green)">Online</b>':(u.last_seen?esc(fmtTime(u.last_seen)):'—'))+'</td>'+
+   '<td class="xl-num">'+(subs.length?'<button type="button" class="xl-link" onclick="tSubsOf(\''+esc(u.username||'')+'\',\''+esc(tStuName(u)).replace(/'/g,'')+'\')">'+subs.length+(pend?' <i class="t-badge">'+pend+'</i>':'')+'</button>':'0')+'</td>'+
+   '<td class="xl-num">'+(avg!==''?avg:'—')+'</td>'+
+   '<td class="xl-act">'+(id==null?'':(!approved&&!locked?'<button type="button" class="btn green xl-btn t-approve" onclick="approveStudent(\''+id+'\',this)">'+t('Duyệt','Approve')+'</button>':'')+
+    '<button type="button" class="btn ghost xl-btn" aria-expanded="'+open+'" onclick="tToggleStu(\''+id+'\')">'+(open?t('Đóng','Close'):t('Quyền','Access'))+'</button>')+'</td></tr>';
+  if(open&&id!=null){
+   var lockedLevels=studentLockedLevels(u);
+   var levelBtns=[['hsk1','HSK1'],['hsk2','HSK2'],['hsk3','HSK3'],['hsk4','HSK4'],['biz',t('Thương mại','Business')],['dtu',t('Duy Tân','DTU')]];
+   tr+='<tr class="xl-more"><td colspan="9"><div class="level-locks" role="group"><span class="ll-label">'+t('Khóa cấp:','Lock levels:')+'</span>'+
+    levelBtns.map(function(lv){var lk=lockedLevels.indexOf(lv[0])>=0;
+     return '<button type="button" class="level-lock'+(lk?' locked':'')+'" aria-pressed="'+lk+'" onclick="toggleStudentLevel(\''+id+'\',\''+lv[0]+'\')">'+(lk?'🔒 ':'🔓 ')+lv[1]+'</button>'}).join('')+'</div>'+
+    '<div class="admin-actions"><button class="btn ghost" onclick="toggleStudentLock(\''+id+'\')">'+(locked?t('Mở khóa tài khoản','Unlock account'):t('Khóa tài khoản','Lock account'))+'</button>'+
+    (S.confirmDeleteId===String(id)
+     ?'<span style="font-weight:850;color:#8F2A1E">'+t('Xóa hẳn tài khoản này?','Delete for good?')+'</span><button class="btn danger" onclick="deleteStudent(\''+id+'\')">'+t('Xóa hẳn','Delete')+'</button><button class="btn ghost" onclick="cancelDeleteStudent()">'+t('Hủy','Cancel')+'</button>'
+     :'<button class="btn danger" onclick="deleteStudent(\''+id+'\')">'+t('Xóa tài khoản','Delete account')+'</button>')+
+    '</div></td></tr>';
+  }
+  return tr;
+ }).join('');
+ return '<div class="xl-wrap"><table class="xl"><thead><tr><th class="xl-n">#</th>'+th('name',t('Họ tên','Name'))+th('user',t('Tên đăng nhập','Username'))+th('cls',t('Lớp','Class'))+
+  th('st',t('Trạng thái','Status'))+th('seen',t('Hoạt động','Activity'))+th('subs',t('Bài nộp','Subs'))+th('avg',t('Điểm TB','Avg'))+'<th>'+t('Thao tác','Actions')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<div class="sub-meta" style="margin-top:8px">'+list.length+t(' học viên · bấm tiêu đề cột để sắp xếp · bấm số bài nộp để xem bài của bạn đó',' students · tap a column title to sort')+'</div>';
+}
+function tSubsOf(user,name){S.tTab='grade';S.gStudent=user||name;S.gStudentName=name||user;S.gLesson='all';S.gStatus='all';window.scrollTo({top:0});render()}
+function tRefreshStudents(){
+ var box=$('tStuList');
+ if(box&&S.tData){box.innerHTML=tStudentListHTML(S.tData);var bulk=$('tBulk');if(bulk)bulk.outerHTML=tBulkHTML(S.tData);}
+ else renderKeepScroll();
+}
+function tBulkHTML(td){
+ var waits=tStuFiltered(td).filter(function(u){return !tApproved(u)&&!studentAccountLocked(u)&&u.id!=null});
+ return '<div id="tBulk">'+(waits.length>1?'<button type="button" class="btn green" onclick="tApproveAll()">'+t('Duyệt tất cả ','Approve all ')+waits.length+t(' bạn đang chờ trong danh sách này',' waiting students in this list')+'</button>':'')+'</div>';
+}
+function tSetClass(c){S.tClass=c;S.tOpenStu=null;renderKeepScroll()}
+function tSetStuFilter(f){S.tStuFilter=f;renderKeepScroll()}
+function tSetTab(tab){S.tTab=tab;window.scrollTo({top:0});render()}
+function teacherStudentsHTML(td){
+ var students=td.students||[],cls=S.tClass||'all';
+ var waitAll=students.filter(function(u){return !tApproved(u)&&!studentAccountLocked(u)});
+ var chips='<div class="t-chips" role="tablist" aria-label="'+t('Chọn lớp','Choose class')+'">'+
+  '<button type="button" class="t-chip'+(cls==='all'?' on':'')+'" onclick="tSetClass(\'all\')">'+t('Tất cả','All')+' <b>'+students.length+'</b>'+(waitAll.length?'<i class="t-badge">'+waitAll.length+'</i>':'')+'</button>'+
+  tCats().map(function(c){
+   var inC=students.filter(function(u){return tCatOf(u)===c[0]});
+   if(!inC.length&&c[0]==='none')return '';
+   var w=inC.filter(function(u){return !tApproved(u)&&!studentAccountLocked(u)}).length;
+   return '<button type="button" class="t-chip'+(cls===c[0]?' on':'')+'" onclick="tSetClass(\''+c[0]+'\')">'+esc(c[1])+' <b>'+inC.length+'</b>'+(w?'<i class="t-badge">'+w+'</i>':'')+'</button>';
+  }).join('')+'</div>';
+ var f=S.tStuFilter||'all';
+ var inCls=cls==='all'?students:students.filter(function(u){return tCatOf(u)===cls});
+ var cnt=function(fn){return inCls.filter(fn).length};
+ var filters='<div class="t-filters">'+[
+   ['all',t('Tất cả','All'),inCls.length],
+   ['wait',t('Chờ duyệt','Waiting'),cnt(function(u){return !tApproved(u)&&!studentAccountLocked(u)})],
+   ['ok',t('Đã duyệt','Approved'),cnt(tApproved)],
+   ['online','Online',cnt(function(u){return u.online})],
+   ['locked',t('Đã khóa','Locked'),cnt(studentAccountLocked)]
+  ].map(function(x){return '<button type="button" class="pill'+(f===x[0]?' on':'')+'" onclick="tSetStuFilter(\''+x[0]+'\')">'+x[1]+' · '+x[2]+'</button>'}).join('')+
+  '<input class="t-search" id="tSearch" type="search" placeholder="'+t('Tìm tên hoặc tên đăng nhập…','Search name or username…')+'" value="'+esc(S.tSearch||'')+'" oninput="S.tSearch=this.value;tRefreshStudents()"></div>';
+ return '<div class="panel">'+chips+filters+
+  (S.adminMsg?'<div class="admin-note" role="alert">'+esc(S.adminMsg)+'</div>':'')+
+  tBulkHTML(td)+'<div id="tStuList">'+tStudentListHTML(td)+'</div></div>';
+}
+/* ---- Chấm bài ---- */
+function gLevelKey(x){return x.level||'other'}
+function gLevelLabel(k,subs){
+ var cfg=LEVELS.find(function(l){return l.id===k});if(cfg)return cfg.label;
+ var s=(subs||[]).find(function(x){return gLevelKey(x)===k&&x.levelLabel});
+ return s?s.levelLabel:t('Khác','Other');
+}
+function gPartLabel(p){return p==='translate'?t('Dịch Việt → Trung','Translate'):p==='sent'?t('Đặt câu','Sentences'):p==='read'?t('Đọc hiểu','Reading'):(p||t('Khác','Other'))}
+function gSet(k,v){S[k]=v;if(k==='gLevel'){S.gLesson='all'}window.scrollTo({top:Math.min(window.scrollY,($('gTop')?$('gTop').offsetTop:0))});render()}
+function gToggle(id){S.gOpen=S.gOpen||{};S.gOpen[id]=!S.gOpen[id];renderKeepScroll()}
+function gDraft(key,val){S.gDraft=S.gDraft||{};S.gDraft[key]=val}
+function teacherGradeHTML(td){
+ var subs=td.submissions||[];
+ if(!subs.length)return '<div class="panel"><div class="empty"><p>'+t('Chưa có bài nộp nào.','No submissions yet.')+'</p></div></div>';
+ var order=LEVELS.map(function(l){return l.id});
+ var levels=[];subs.forEach(function(x){var k=gLevelKey(x);if(levels.indexOf(k)<0)levels.push(k)});
+ levels.sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
+ if(!S.gLevel||levels.indexOf(S.gLevel)<0){
+  S.gLevel=levels.find(function(k){return subs.some(function(x){return gLevelKey(x)===k&&x.status!=='graded'})})||levels[0];S.gLesson='all';
+ }
+ if(S.gStudent&&!subs.some(function(x){return gLevelKey(x)===S.gLevel&&(x.username===S.gStudent||x.student===S.gStudent)})){
+  var lv2=levels.find(function(k){return subs.some(function(x){return gLevelKey(x)===k&&(x.username===S.gStudent||x.student===S.gStudent)})});if(lv2)S.gLevel=lv2;
+ }
+ var st=S.gStatus||'pending',part=S.gPart||'all';
+ var lvChips='<div class="t-chips">'+levels.map(function(k){
+   var inL=subs.filter(function(x){return gLevelKey(x)===k}),p=inL.filter(function(x){return x.status!=='graded'}).length;
+   return '<button type="button" class="t-chip'+(S.gLevel===k?' on':'')+'" onclick="gSet(\'gLevel\',\''+k+'\')">'+esc(gLevelLabel(k,subs))+' <b>'+inL.length+'</b>'+(p?'<i class="t-badge">'+p+'</i>':'')+'</button>';
+  }).join('')+'</div>';
+ var inLevel=subs.filter(function(x){return gLevelKey(x)===S.gLevel});
+ if(S.gStudent)inLevel=inLevel.filter(function(x){return x.username===S.gStudent||x.student===S.gStudent});
+ var parts=[];inLevel.forEach(function(x){if(parts.indexOf(x.part)<0)parts.push(x.part)});
+ var stOk=function(x){return st==='all'||(st==='pending'?x.status!=='graded':x.status==='graded')};
+ var partOk=function(x){return part==='all'||x.part===part};
+ var filters='<div class="t-filters">'+
+  [['pending',t('Chờ chấm','To grade')],['graded',t('Đã chấm','Graded')],['all',t('Tất cả','All')]].map(function(x){
+   var n=inLevel.filter(function(s){return (x[0]==='all'||(x[0]==='pending'?s.status!=='graded':s.status==='graded'))&&partOk(s)}).length;
+   return '<button type="button" class="pill'+(st===x[0]?' on':'')+'" onclick="gSet(\'gStatus\',\''+x[0]+'\')">'+x[1]+' · '+n+'</button>'}).join('')+
+  '<span class="t-sep"></span>'+
+  [['all',t('Mọi phần','All parts')]].concat(parts.map(function(p){return [p,gPartLabel(p)]})).map(function(x){
+   return '<button type="button" class="pill'+(part===x[0]?' on':'')+'" onclick="gSet(\'gPart\',\''+x[0]+'\')">'+esc(x[1])+'</button>'}).join('')+'</div>';
+ /* Lưới bài */
+ var lessons={};
+ inLevel.forEach(function(x){
+  var k=x.lessonId||('n'+x.lessonNo);
+  if(!lessons[k])lessons[k]={id:k,n:+x.lessonNo||0,title:x.lessonTitle,level:x.level,total:0,pend:0};
+  if(partOk(x)){lessons[k].total++;if(x.status!=='graded')lessons[k].pend++}
+ });
+ var lsArr=Object.keys(lessons).map(function(k){return lessons[k]}).filter(function(l){return l.total}).sort(function(a,b){return a.n-b.n});
+ if(S.gLesson&&S.gLesson!=='all'&&!lessons[S.gLesson])S.gLesson='all';
+ var cur=S.gLesson||'all';
+ var grid='<div class="g-lessons">'+
+  '<button type="button" class="g-les'+(cur==='all'?' on':'')+'" onclick="gSet(\'gLesson\',\'all\')"><b>'+t('Tất cả bài','All lessons')+'</b><span>'+inLevel.filter(partOk).length+t(' bài nộp',' submissions')+'</span></button>'+
+  lsArr.map(function(l){
+   return '<button type="button" class="g-les'+(cur===l.id?' on':'')+(l.pend?' has-p':'')+'" onclick="gSet(\'gLesson\',\''+esc(l.id)+'\')"><b>'+esc(lessonNoLabel(l.level,l.n))+'</b>'+
+    '<span class="g-les-t">'+esc(displayLessonTitle(l.level,l.n,l.title).replace(/^(Bài|Phát âm)\s*\d+:\s*/,''))+'</span>'+
+    '<span>'+(l.pend?'<i class="t-badge">'+l.pend+' '+t('chờ','to grade')+'</i> ':'')+l.total+t(' bài',' total')+'</span></button>';
+  }).join('')+'</div>';
+ var list=inLevel.filter(function(x){return stOk(x)&&partOk(x)&&(cur==='all'||(x.lessonId||('n'+x.lessonNo))===cur)});
+ list.sort(function(a,b){if((a.status==='graded')!==(b.status==='graded'))return a.status==='graded'?1:-1;return (+a.lessonNo||0)-(+b.lessonNo||0)||String(a.student).localeCompare(String(b.student),'vi')});
+ if(S.gStudent)list=list.filter(function(x){return x.username===S.gStudent||x.student===S.gStudent});
+ var body=list.length?'<div class="xl-wrap"><table class="xl xl-grade"><thead><tr><th class="xl-n">#</th><th>'+t('Học viên','Student')+'</th><th>'+t('Bài','Lesson')+'</th><th>'+t('Phần','Part')+'</th><th>'+t('Nộp lúc','Submitted')+'</th><th>'+t('Máy chấm','Auto')+'</th><th>'+t('Trạng thái','Status')+'</th><th>'+t('Điểm','Score')+'</th><th></th></tr></thead><tbody>'+
+   list.map(function(x,i){return gradeRow(x,i)}).join('')+'</tbody></table></div>'
+  :'<div class="empty"><p>'+(st==='pending'?t('Không còn bài nào chờ chấm ở mục này 🎉','Nothing left to grade here 🎉'):t('Không có bài nộp nào khớp bộ lọc.','No submissions match.'))+'</p></div>';
+ var who=S.gStudent?'<div class="t-filters"><span class="t-chip on">👤 '+esc(S.gStudentName||S.gStudent)+' <button type="button" class="xl-x" aria-label="Bỏ lọc" onclick="S.gStudent=null;renderKeepScroll()">✕</button></span></div>':'';
+ return '<div class="panel" id="gTop">'+lvChips+who+filters+grid+'</div><div class="g-list">'+body+'</div>';
+}
+function gradeRow(sub,i){
+ S.gOpen=S.gOpen||{};
+ var open=!!S.gOpen[sub.id],graded=sub.status==='graded';
+ var auto=sub.part==='translate'?transAutoInfo(sub):null;
+ var tr='<tr class="xl-click'+(open?' is-open':'')+(graded?'':' is-wait')+'" onclick="gToggle(\''+sub.id+'\')">'+
+  '<td class="xl-n">'+((i||0)+1)+'</td>'+
+  '<td class="xl-name">'+esc(sub.student)+'</td>'+
+  '<td>'+esc(lessonNoLabel(sub.level,sub.lessonNo))+'</td>'+
+  '<td>'+esc(gPartLabel(sub.part))+'</td>'+
+  '<td class="xl-seen">'+esc(sub.time)+'</td>'+
+  '<td class="xl-num">'+(auto?auto.ok+'/'+auto.total:'—')+'</td>'+
+  '<td><span class="badge-status'+(graded?' graded':'')+'">'+(graded?t('Đã chấm','Graded'):(sub.updated?t('Đã sửa','Edited'):t('Chờ chấm','To grade')))+'</span></td>'+
+  '<td class="xl-num"><b>'+(graded&&sub.score!==''?esc(sub.score):'—')+'</b></td>'+
+  '<td class="xl-act"><button type="button" class="btn '+(graded?'ghost':'green')+' xl-btn" aria-expanded="'+open+'">'+(open?t('Đóng','Close'):(graded?t('Xem / sửa','View'):t('Chấm','Grade')))+'</button></td></tr>';
+ if(open)tr+='<tr class="xl-more"><td colspan="9" onclick="event.stopPropagation()">'+submissionCard(sub,true)+'</td></tr>';
+ return tr;
+}
+function transPoolForSub(sub){
+ var L=lessonsOf(sub.level).find(function(x){return x.id===sub.lessonId});
+ if(!L)return null;
+ try{return translatePool(L)}catch(e){return null}
+}
+function transAutoInfo(sub){
+ if(sub._auto)return sub._auto;
+ var pool=transPoolForSub(sub)||[],ok=0,res=[];
+ (sub.answers||[]).forEach(function(x,i){
+  var r=(typeof x.ok==='boolean')?x.ok:(pool[i]?transMatch(x.a,pool[i][1]):null);
+  res.push(r);if(r)ok++;
+ });
+ sub._auto={ok:ok,total:(sub.answers||[]).length,res:res,pool:pool};
+ return sub._auto;
+}
+function viewTeacher(head){
+ loadTeacherData();
+ var td=S.tData;
+ if(!td)return '<h2 class="sec">'+t('Trang giáo viên','Teacher page')+'</h2>'+head+
+  '<div class="panel"><p class="sub" style="margin:0">'+t('Đang tải danh sách học viên và bài nộp…','Loading students and submissions…')+'</p></div>';
+ var students=td.students||[],subs=td.submissions||[];
+ var pend=subs.filter(function(x){return x.status!=='graded'}).length;
+ var wait=students.filter(function(u){return !tApproved(u)&&!studentAccountLocked(u)}).length;
+ var tab=S.tTab||'students';
+ var tabs='<div class="t-tabs" role="tablist">'+
+  '<button type="button" role="tab" aria-selected="'+(tab==='students')+'" class="'+(tab==='students'?'on':'')+'" onclick="tSetTab(\'students\')">👥 '+t('Học viên','Students')+' <b>'+students.length+'</b>'+(wait?'<i class="t-badge">'+wait+' '+t('chờ duyệt','waiting')+'</i>':'')+'</button>'+
+  '<button type="button" role="tab" aria-selected="'+(tab==='grade')+'" class="'+(tab==='grade'?'on':'')+'" onclick="tSetTab(\'grade\')">📝 '+t('Chấm bài','Grading')+' <b>'+subs.length+'</b>'+(pend?'<i class="t-badge">'+pend+' '+t('chờ chấm','to grade')+'</i>':'')+'</button></div>';
+ var bar='<div class="t-bar"><span><span class="t-dot on"></span> '+td.onlineCount+' online</span>'+
+  (td.error?'<span class="sub-meta" style="color:#8F2A1E">'+esc(td.error)+'</span>':'')+
+  '<button class="btn ghost" style="min-height:40px;padding:6px 14px" onclick="loadTeacherData(true)">'+(S.tLoading?t('Đang tải…','Loading…'):t('↻ Làm mới','↻ Refresh'))+'</button></div>';
+ return '<h2 class="sec">'+t('Trang giáo viên','Teacher page')+'</h2>'+head+tabs+bar+
+  (tab==='grade'?teacherGradeHTML(td):teacherStudentsHTML(td));
+}
+
 function viewMe(){
  var rows=['hsk1','hsk2','hsk3','hsk4','biz'].map(function(lv){
   var k=knownCount(lv),pct=k[1]?Math.round(k[0]/k[1]*100):0;
@@ -11353,7 +11575,46 @@ function viewMe(){
   :'<div class="empty"><p>'+t('Chưa có từ cần ôn.','Nothing to review yet.')+'</p></div>')+
  '</div>';
 }
-loadPersisted();loadContentOverrides();
+/* Giữ đúng trang đang xem: trình duyệt tải lại (kéo quá đà, máy tự làm mới)
+   vẫn mở lại trang cũ; vuốt/bấm Quay lại thì về trang trước trong web. */
+var NAV={restoring:true,lastKey:''};
+var NAV_OK=['home','level','lesson','pinyin','notebook','account','mailbox','me','dtu'];
+function navSnap(){return {view:S.view,level:S.level,lessonId:S.lesson?S.lesson.id:null,tab:S.tab,tTab:S.tTab||null,tClass:S.tClass||null,gLevel:S.gLevel||null,gLesson:S.gLesson||null,gStatus:S.gStatus||null,gPart:S.gPart||null}}
+function navKey(n){return [n.view,n.level||'',n.view==='lesson'?(n.lessonId||''):'',n.view==='account'?(n.tTab||''):''].join('|')}
+function navAfterRender(){
+ var n=navSnap();
+ if(NAV_OK.indexOf(n.view)<0)return;
+ try{sessionStorage.setItem('nana-nav-v1',JSON.stringify(n))}catch(e){}
+ var k=navKey(n);
+ try{
+  if(NAV.restoring||!history.state||!history.state.nanaNav){NAV.restoring=false;NAV.lastKey=k;history.replaceState({nanaNav:n},'');return}
+  if(k!==NAV.lastKey){history.pushState({nanaNav:n},'');NAV.lastKey=k}
+  else history.replaceState({nanaNav:n},'');
+ }catch(e){}
+}
+function navApply(n){
+ if(!n||NAV_OK.indexOf(n.view)<0)return false;
+ if(n.view==='lesson'){
+  var L=lessonsOf(n.level).find(function(x){return x.id===n.lessonId});
+  if(!L||isLockedLesson(L))return false;
+  S.lesson=L;
+ }
+ if(n.view==='home')HALL.mode='hero';
+ S.view=n.view;if(n.level!=null)S.level=n.level;if(n.tab)S.tab=n.tab;
+ ['tTab','tClass','gLevel','gLesson','gStatus','gPart'].forEach(function(k){if(n[k])S[k]=n[k]});
+ return true;
+}
+window.addEventListener('popstate',function(e){
+ var n=e.state&&e.state.nanaNav;if(!n)return;
+ NAV.restoring=true;
+ if(!navApply(n)){S.view='home';HALL.mode='hero'}
+ window.scrollTo({top:0});render();
+});
+function navRestoreOnLoad(){
+ try{var n=JSON.parse(sessionStorage.getItem('nana-nav-v1')||'null');if(n&&n.view!=='home')navApply(n)}catch(e){}
+}
+
+loadPersisted();loadContentOverrides();navRestoreOnLoad();
 render();
 </script>
 </body>
