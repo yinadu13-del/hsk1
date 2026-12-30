@@ -2470,6 +2470,8 @@ table.xl{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;fo
 .vocab-layout3:not(:has(.vocab-bottom)) .vocab-right{max-height:min(72vh,calc(100vh - 230px))!important}
 .xn-ex{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:start}
 .xn-ex>*{grid-column:1}.xn-ex .pill{grid-column:2;grid-row:1;margin-top:2px}
+
+.vocab-left .pos-top{display:block;width:max-content;max-width:100%;margin:0 auto 8px;padding:4px 14px;border-radius:999px;background:#F3EEE8;color:#6B5A4A;font-size:clamp(13px,1.2vw,16px);font-weight:800;letter-spacing:.2px}
 </style>
 </head>
 <body>
@@ -8912,8 +8914,8 @@ function renderPresent(){
    (edOn?'<div class="pres-editbar"><span>'+t('Đang sửa: bấm vào chữ, pinyin, nghĩa, Hán Việt, ví dụ hoặc câu dịch để sửa tại chỗ.','Editing: tap the character, pinyin, meaning, Sino-Vietnamese, example or translation to edit in place.')+'</span>'+
     '<button type="button" class="btn green" style="min-height:40px;padding:8px 16px" onclick="presSaveEdit()">'+t('Lưu','Save')+'</button>'+
     '<button type="button" class="btn ghost" style="min-height:40px;padding:8px 16px" onclick="presToggleEdit()">'+t('Hủy','Cancel')+'</button></div>':'')+
-   '<div class="vocab-layout3"><div class="vocab-left">'+wordArt(s.w)+
-   '<div class="phz zh"><span'+ed('hz')+'>'+esc(hz)+'</span>'+(s.pos?'<span class="pos">'+esc(s.pos)+'</span>':'')+'</div>'+
+   '<div class="vocab-layout3"><div class="vocab-left">'+(s.pos?'<div class="pos-top">'+esc(s.pos)+'</div>':'')+wordArt(s.w)+
+   '<div class="phz zh"><span'+ed('hz')+'>'+esc(hz)+'</span></div>'+
    ((pres.showPy||edOn)&&py?'<div class="ppy"'+ed('py')+'>'+esc(py)+'</div>':'')+
    ((pres.showVi||edOn)&&vi?'<div class="pvi"><span'+ed('vi')+'>'+esc(vi)+'</span>'+(edOn?'<span class="hv">Hán Việt: <span'+ed('hv')+'>'+esc(ov.hv||'')+'</span></span>':hvHTML)+'</div>':'')+
    '</div><div class="vocab-right">'+
